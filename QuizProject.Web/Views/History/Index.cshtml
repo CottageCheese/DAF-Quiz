@@ -44,17 +44,17 @@
     <nav class="history-filters" aria-label="Filter attempts">
         <a asp-action="Index"
            class="filter-chip"
-           aria-pressed="@(filter == "all" ? "true" : "false")">
+           aria-current="@(filter == "all" ? "page" : null)">
             All <span class="count">@total</span>
         </a>
         <a asp-action="Index" asp-route-filter="passed"
            class="filter-chip"
-           aria-pressed="@(filter == "passed" ? "true" : "false")">
+           aria-current="@(filter == "passed" ? "page" : null)">
             Passed <span class="count">@passed</span>
         </a>
         <a asp-action="Index" asp-route-filter="failed"
            class="filter-chip"
-           aria-pressed="@(filter == "failed" ? "true" : "false")">
+           aria-current="@(filter == "failed" ? "page" : null)">
             Failed <span class="count">@failed</span>
         </a>
     </nav>
@@ -83,9 +83,8 @@
             {
                 var pct = (int)Math.Round(attempt.Percentage);
                 <a asp-controller="Quiz" asp-action="Results" asp-route-attemptId="@attempt.AttemptId"
-                   class="history-row"
-                   aria-label="@attempt.QuizTitle on @attempt.CompletedAt.ToLocalTime().ToString("MMM d, yyyy"), scored @pct percent">
-                    <div class="h-date" aria-hidden="true">
+                   class="history-row">
+                    <div class="h-date">
                         <span class="h-day">@attempt.CompletedAt.ToLocalTime().ToString("MMM d")</span>
                         <span class="h-time">@attempt.CompletedAt.ToLocalTime().ToString("yyyy · HH:mm")</span>
                     </div>
