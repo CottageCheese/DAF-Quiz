@@ -2,7 +2,7 @@
   "UserConfig": {
     "Namespaces": [
       {
-        "Name": "daf-quiz",
+        "Name": "sbemulatorns",
         "Queues": [],
         "Topics": [
           {
@@ -16,8 +16,11 @@
         ]
       }
     ],
-    "LoggingConfig": {
+    "Logging": {
       "Type": "File"
     }
+  },
+  "LoggingConfig": {
+    "Type": "Console"
   }
 }

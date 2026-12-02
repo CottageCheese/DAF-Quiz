@@ -45,19 +45,24 @@ Microsoft ships an official emulator that uses the same SDK and connection strin
 
 ### 1. Start the emulator
 
-Run from the **repo root** — the config file is mounted to pre-create the topic and subscriptions:
+The emulator requires a SQL Server companion container. Use the provided compose file from the **repo root**:
 
 ```bash
-docker run -d --name sb-emulator \
-  -p 5672:5672 \
-  -v "$(pwd)/docs/service-bus-emulator-config.json:/ServiceBus_Emulator/ConfigFiles/Config.json" \
-  mcr.microsoft.com/azure-messaging/servicebus-emulator:latest
+docker compose -f docker-compose.servicebus.yml up -d
 ```
 
-This creates:
+This starts:
+- `sb-sqlserver` — Azure SQL Edge on port 1433 (backing store for the emulator)
+- `sb-emulator` — Service Bus emulator on port 5672, config mounted from `docs/service-bus-emulator-config.json`
+
+Pre-created on first run:
 - Topic: `quiz-events`
 - Subscription: `leaderboard-invalidation`
 - Subscription: `quiz-result-notification`
+
+Stop with `docker compose -f docker-compose.servicebus.yml down`.
+
+> Running the emulator alone (without the SQL sidecar) exits with code 139. The `SqlServer.ConnectionString` block in `service-bus-emulator-config.json` points at the `sqlserver` service hostname on the compose network.
 
 ### 2. Set the connection string
 
