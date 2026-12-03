@@ -135,8 +135,12 @@ test.describe('Visual regression — user authed', () => {
         await page.waitForTimeout(100);
         await expect(page).toHaveScreenshot(`quiz-results-${vp.name}-${theme}.png`, {
           fullPage: false,
-          maxDiffPixelRatio: 0.015, // ring is anti-aliased, allow slight slack
-          mask: [page.locator('.score-ring'), page.locator('#result-score')],
+          maxDiffPixelRatio: 0.015,
+          mask: [
+            page.locator('.verdict'),
+            page.locator('.hero'),
+            page.locator('.breakdown'),
+          ],
         });
       });
     }
