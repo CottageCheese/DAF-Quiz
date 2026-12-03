@@ -60,7 +60,7 @@
     --border: #2A3350;
     --text: #E7ECF5;
     --text-dim: #9AA4C0;
-    --text-mute: #6B7498;
+    --text-mute: #A4AEC7;
 
     /* brand */
     --violet: #7C5CFF;
@@ -126,6 +126,14 @@
     --text-dim: #4A5272;
     --text-mute: #5A6484;
     --shadow-card: 0 1px 0 rgba(0, 0, 0, .02) inset, 0 12px 30px -18px rgba(11, 16, 32, .18);
+
+    /* Light-theme AA-safe accent overrides (small text on light/tinted bg) */
+    --violet: #5B21B6;
+    --violet-hi: #5B21B6;
+    --cyan: #075985;
+    --success: #3F6212;
+    --warn: #92400E;
+    --danger: #9F1239;
 
     /* Legacy aliases — light theme */
     --color-primary-selected-text: #0B1020;
@@ -383,9 +391,9 @@ h1, h2, h3, h4, h5, h6, .brand, .display {
     border-color: var(--color-text-muted);
 }
 
-/* Default link color: #0d6efd fails AA on #f8f9fa (4.26:1). Darken to meet 4.5:1. */
-a:not(.btn):not(.nav-link):not(.navbar-brand) {
-    color: var(--color-primary-dark); /* #0a58ca — 6.4:1 on #f8f9fa */
+/* Default link color: darken violet to meet 4.5:1. Exclude topbar + branded controls. */
+[data-theme="light"] a:not(.btn):not(.nav-link):not(.navbar-brand):not(.topbar .brand):not(.topbar-link):not(.topbar-nav a):not(.btn-neon):not(.btn-ghost):not(.btn-cyan):not(.filter-chip):not(.a-icon-btn):not(.a-btn-primary):not(.a-btn-ghost) {
+    color: var(--warn);
 }
 
 /* Quiz answer labels */

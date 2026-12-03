@@ -16,7 +16,7 @@
   --border: #2A3350;
   --text: #E7ECF5;
   --text-dim: #9AA4C0;
-  --text-mute: #6B7498;
+  --text-mute: #A4AEC7;
 
   /* brand */
   --violet: #7C5CFF;
@@ -82,6 +82,14 @@
   --text-dim: #4A5272;
   --text-mute: #5A6484;
   --shadow-card: 0 1px 0 rgba(0, 0, 0, 0.02) inset, 0 12px 30px -18px rgba(11, 16, 32, 0.18);
+
+  /* Light-theme AA-safe accent overrides (small text on light/tinted bg) */
+  --violet: #5B21B6;
+  --violet-hi: #5B21B6;
+  --cyan: #075985;
+  --success: #3F6212;
+  --warn: #92400E;
+  --danger: #9F1239;
 }
 
 /* ---------- Base / body ---------- */

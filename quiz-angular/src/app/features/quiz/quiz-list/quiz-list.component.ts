@@ -142,7 +142,7 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
                 class="btn-neon"
                 [disabled]="startingId() === quiz.id"
                 (click)="startQuiz(quiz.id)"
-                [attr.aria-label]="'Start ' + quiz.title">
+                [attr.aria-label]="'Start quiz: ' + quiz.title">
                 @if (startingId() === quiz.id) {
                   Starting…
                 } @else {

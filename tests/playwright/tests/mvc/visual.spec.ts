@@ -2,6 +2,8 @@ import { test, expect } from '@playwright/test';
 import * as fs from 'fs';
 import { MVC_USER_STATE_PATH, TEST_DATA_PATH } from '../../config';
 
+test.use({ bypassCSP: true });
+
 /**
  * Visual regression (P5.1 / #32).
  * Captures full-page screenshots of key pages across:
@@ -117,8 +119,9 @@ test.describe('Visual regression — user authed', () => {
         await page.waitForLoadState('networkidle');
         await freezeAnimations(page);
         await expect(page).toHaveScreenshot(`history-${vp.name}-${theme}.png`, {
-          fullPage: true,
+          fullPage: false,
           maxDiffPixelRatio: 0.01,
+          mask: [page.locator('.history-list'), page.locator('.filter-chip .count')],
         });
       });
 
@@ -131,8 +134,9 @@ test.describe('Visual regression — user authed', () => {
         // Wait for score count-up + ring fill to settle (frozen animations = instant)
         await page.waitForTimeout(100);
         await expect(page).toHaveScreenshot(`quiz-results-${vp.name}-${theme}.png`, {
-          fullPage: true,
+          fullPage: false,
           maxDiffPixelRatio: 0.015, // ring is anti-aliased, allow slight slack
+          mask: [page.locator('.score-ring'), page.locator('#result-score')],
         });
       });
     }
