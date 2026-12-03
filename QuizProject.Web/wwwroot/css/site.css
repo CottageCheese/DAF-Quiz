@@ -548,6 +548,57 @@ footer.bg-light {
     background: color-mix(in oklab, var(--danger) 10%, transparent);
 }
 
+.chip--mode-competitive {
+    color: var(--violet-hi);
+    border-color: color-mix(in oklab, var(--violet) 40%, var(--border));
+    background: color-mix(in oklab, var(--violet) 10%, transparent);
+}
+
+.chip--mode-training {
+    color: var(--success);
+    border-color: color-mix(in oklab, var(--success) 40%, var(--border));
+    background: color-mix(in oklab, var(--success) 10%, transparent);
+}
+
+.chip--mode-survey {
+    color: var(--cyan);
+    border-color: color-mix(in oklab, var(--cyan) 40%, var(--border));
+    background: color-mix(in oklab, var(--cyan) 10%, transparent);
+}
+
+.training-verdict {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+}
+
+.training-verdict strong { font-size: 18px; letter-spacing: -0.01em; }
+
+.training-verdict.is-pass {
+    border-color: color-mix(in oklab, var(--success) 50%, var(--border));
+    background: color-mix(in oklab, var(--success) 12%, transparent);
+    color: var(--success);
+}
+
+.training-verdict.is-fail {
+    border-color: color-mix(in oklab, var(--danger) 50%, var(--border));
+    background: color-mix(in oklab, var(--danger) 12%, transparent);
+    color: var(--danger);
+}
+
+.survey-complete {
+    padding: 24px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    margin-bottom: 20px;
+}
+
 .btn-neon {
     display: inline-flex;
     align-items: center;

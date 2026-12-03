@@ -9,5 +9,9 @@ public class AdminQuizDetailViewModel
     public string? CreatedByEmail { get; set; }
     public DateTime? PublishedAt { get; set; }
     public bool IsPublished { get; set; }
+    public QuizMode Mode { get; set; }
+    public int? PassingScorePercent { get; set; }
+    public bool AnonymousResults { get; set; }
+    public bool ModeLocked { get; set; }
     public List<AdminQuestionViewModel> Questions { get; set; } = [];
 }

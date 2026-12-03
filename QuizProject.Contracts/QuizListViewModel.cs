@@ -8,4 +8,5 @@ public class QuizListViewModel
     public int QuestionCount { get; set; }
     public int AttemptCount { get; set; }
     public DateTime CreatedAt { get; set; }
+    public QuizMode Mode { get; set; }
 }

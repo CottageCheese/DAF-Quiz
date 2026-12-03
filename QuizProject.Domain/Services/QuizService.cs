@@ -38,7 +38,8 @@ public class QuizService(
                 Description = q.Description,
                 QuestionCount = q.Questions.Count(),
                 AttemptCount = q.Attempts.Count(a => a.CompletedAt != null),
-                CreatedAt = q.CreatedAt
+                CreatedAt = q.CreatedAt,
+                Mode = q.Mode
             })
             .OrderBy(q => q.Title)
             .ToListAsync(ct);
@@ -227,6 +228,8 @@ public class QuizService(
             QuizTitle = attempt.Quiz.Title,
             Score = attempt.Score,
             TotalQuestions = attempt.TotalQuestions,
+            Mode = attempt.Quiz.Mode,
+            PassingScorePercent = attempt.Quiz.PassingScorePercent,
             Answers = answerDetails
         };
     }

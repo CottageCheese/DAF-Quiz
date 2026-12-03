@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using QuizProject.Contracts;
 using QuizProject.Web.Admin.Models.ViewModels;
 using QuizProject.Web.Admin.Services;
 
@@ -31,9 +32,19 @@ public class AdminController(IAdminApiClient apiClient) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CreateQuizFormModel model)
     {
+        if (model.Mode == QuizMode.Training && model.PassingScorePercent is null)
+            ModelState.AddModelError(nameof(model.PassingScorePercent), "Passing score is required for Training mode.");
+
         if (!ModelState.IsValid) return View(model);
 
-        var quiz = await apiClient.CreateQuizAsync(model.Title, model.Description);
+        var quiz = await apiClient.CreateQuizAsync(new CreateQuizRequest
+        {
+            Title = model.Title,
+            Description = model.Description,
+            Mode = model.Mode,
+            PassingScorePercent = model.Mode == QuizMode.Training ? model.PassingScorePercent : null,
+            AnonymousResults = model.Mode == QuizMode.Survey && model.AnonymousResults
+        });
         if (quiz is null)
         {
             TempData["Error"] = "Failed to create quiz. Please try again.";
@@ -57,7 +68,11 @@ public class AdminController(IAdminApiClient apiClient) : Controller
             Id = quiz.Id,
             Title = quiz.Title,
             Description = quiz.Description,
-            PublishedAt = quiz.PublishedAt
+            PublishedAt = quiz.PublishedAt,
+            Mode = quiz.Mode,
+            PassingScorePercent = quiz.PassingScorePercent,
+            AnonymousResults = quiz.AnonymousResults,
+            ModeLocked = quiz.ModeLocked
         });
     }
 
@@ -65,9 +80,20 @@ public class AdminController(IAdminApiClient apiClient) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(EditQuizFormModel model)
     {
+        if (model.Mode == QuizMode.Training && model.PassingScorePercent is null)
+            ModelState.AddModelError(nameof(model.PassingScorePercent), "Passing score is required for Training mode.");
+
         if (!ModelState.IsValid) return View(model);
 
-        var quiz = await apiClient.UpdateQuizAsync(model.Id, model.Title, model.Description, model.PublishedAt);
+        var quiz = await apiClient.UpdateQuizAsync(model.Id, new UpdateQuizRequest
+        {
+            Title = model.Title,
+            Description = model.Description,
+            PublishedAt = model.PublishedAt,
+            Mode = model.Mode,
+            PassingScorePercent = model.Mode == QuizMode.Training ? model.PassingScorePercent : null,
+            AnonymousResults = model.Mode == QuizMode.Survey && model.AnonymousResults
+        });
         if (quiz is null)
         {
             TempData["Error"] = "Failed to update quiz. Please try again.";

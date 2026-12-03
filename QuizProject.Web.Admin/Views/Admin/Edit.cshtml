@@ -35,6 +35,65 @@
             </fieldset>
 
             <fieldset class="a-fieldset">
+                <legend class="a-legend">Mode</legend>
+
+                <div class="a-field">
+                    <label class="a-label req" id="mode-label">Quiz mode</label>
+                    @if (Model.ModeLocked)
+                    {
+                        <input type="hidden" asp-for="Mode"/>
+                        <div class="a-mode-locked a-mode--@Model.Mode.ToString().ToLower()">
+                            <strong>@Model.Mode</strong>
+                            <span class="a-help">Mode is locked — attempts already submitted.</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="a-segmented" role="radiogroup" aria-labelledby="mode-label" data-mode-group>
+                            @foreach (var opt in new[] { QuizMode.Competitive, QuizMode.Survey, QuizMode.Training })
+                            {
+                                <label class="a-segmented__option" data-mode-value="@opt">
+                                    <input type="radio" asp-for="Mode" value="@opt"/>
+                                    <span class="a-segmented__swatch a-mode--@opt.ToString().ToLower()"></span>
+                                    <span class="a-segmented__text">
+                                        <strong>@opt</strong>
+                                        <span class="a-segmented__hint">
+                                            @switch (opt)
+                                            {
+                                                case QuizMode.Competitive: @:Scored. Appears on leaderboard.
+                                                    break;
+                                                case QuizMode.Survey: @:No scoring. Collects opinions.
+                                                    break;
+                                                case QuizMode.Training: @:Pass/fail with a threshold.
+                                                    break;
+                                            }
+                                        </span>
+                                    </span>
+                                </label>
+                            }
+                        </div>
+                    }
+                    <span asp-validation-for="Mode" class="a-err" role="alert" aria-live="polite"></span>
+                </div>
+
+                <div class="a-field a-mode-panel" data-mode-panel="Training" @(Model.Mode == QuizMode.Training ? "" : "hidden")>
+                    <label asp-for="PassingScorePercent" class="a-label req">Passing score (%)</label>
+                    <input asp-for="PassingScorePercent" type="number" min="1" max="100"
+                           class="a-input a-input--sm" aria-describedby="passingscore-hint"/>
+                    <span id="passingscore-hint" class="a-help">Learners must reach this score to pass.</span>
+                    <span asp-validation-for="PassingScorePercent" class="a-err" role="alert" aria-live="polite"></span>
+                </div>
+
+                <div class="a-field a-mode-panel" data-mode-panel="Survey" @(Model.Mode == QuizMode.Survey ? "" : "hidden")>
+                    <label class="a-checkbox">
+                        <input asp-for="AnonymousResults" type="checkbox"/>
+                        <span>Anonymous responses</span>
+                    </label>
+                    <span class="a-help">Do not store the responder's identity with answers.</span>
+                </div>
+            </fieldset>
+
+            <fieldset class="a-fieldset">
                 <legend class="a-legend">Publication</legend>
 
                 <div class="a-field">
@@ -61,6 +120,24 @@
     @await Html.PartialAsync("_ValidationScriptsPartial")
     <script>
         (function () {
+            var group = document.querySelector('[data-mode-group]');
+            if (group) {
+                var panels = document.querySelectorAll('[data-mode-panel]');
+                function sync() {
+                    var selected = group.querySelector('input[type=radio]:checked');
+                    var value = selected ? selected.value : '';
+                    panels.forEach(function (p) {
+                        p.hidden = p.getAttribute('data-mode-panel') !== value;
+                    });
+                    group.querySelectorAll('[data-mode-value]').forEach(function (opt) {
+                        var input = opt.querySelector('input[type=radio]');
+                        opt.classList.toggle('is-selected', input && input.checked);
+                    });
+                }
+                group.addEventListener('change', sync);
+                sync();
+            }
+
             var form = document.querySelector('form.a-form-card');
             if (!form) return;
             form.addEventListener('submit', function () {

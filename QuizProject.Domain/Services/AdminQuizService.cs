@@ -27,7 +27,10 @@ public class AdminQuizService(ApplicationDbContext db, IDistributedCache cache, 
                 CreatedByEmail = q.CreatedByEmail,
                 PublishedAt = q.PublishedAt,
                 IsPublished = q.PublishedAt != null && q.PublishedAt <= DateTime.UtcNow,
-                QuestionCount = q.Questions.Count()
+                QuestionCount = q.Questions.Count(),
+                Mode = q.Mode,
+                PassingScorePercent = q.PassingScorePercent,
+                AnonymousResults = q.AnonymousResults
             })
             .OrderByDescending(q => q.CreatedAt)
             .Skip((page - 1) * pageSize)
@@ -53,26 +56,32 @@ public class AdminQuizService(ApplicationDbContext db, IDistributedCache cache, 
 
         if (quiz is null) return null;
 
-        return MapToDetail(quiz);
+        var hasAttempts = await db.QuizAttempts.AnyAsync(a => a.QuizId == quizId, ct);
+        return MapToDetail(quiz, hasAttempts);
     }
 
     public async Task<AdminQuizDetailViewModel> CreateQuizAsync(
         CreateQuizRequest request, string userId, string userEmail, CancellationToken ct = default)
     {
+        ValidateModeConfig(request.Mode, request.PassingScorePercent);
+
         var quiz = new Quiz
         {
             Title = request.Title,
             Description = request.Description,
             CreatedAt = DateTime.UtcNow,
             CreatedByUserId = userId,
-            CreatedByEmail = userEmail
+            CreatedByEmail = userEmail,
+            Mode = request.Mode,
+            PassingScorePercent = request.Mode == QuizMode.Training ? request.PassingScorePercent : null,
+            AnonymousResults = request.Mode == QuizMode.Survey && request.AnonymousResults
         };
 
         db.Add(quiz);
         await db.SaveChangesAsync(ct);
 
         logger.LogInformation("Quiz {QuizId} created by {UserEmail}", quiz.Id, userEmail);
-        return MapToDetail(quiz);
+        return MapToDetail(quiz, modeLocked: false);
     }
 
     public async Task<AdminQuizDetailViewModel?> UpdateQuizAsync(int quizId, UpdateQuizRequest request,
@@ -85,15 +94,30 @@ public class AdminQuizService(ApplicationDbContext db, IDistributedCache cache, 
 
         if (quiz is null) return null;
 
+        var hasAttempts = await db.QuizAttempts.AnyAsync(a => a.QuizId == quizId, ct);
+        if (hasAttempts && quiz.Mode != request.Mode)
+            throw new DomainValidationException("Quiz mode cannot be changed once attempts have been submitted.");
+
+        ValidateModeConfig(request.Mode, request.PassingScorePercent);
+
         quiz.Title = request.Title;
         quiz.Description = request.Description;
         quiz.PublishedAt = request.PublishedAt;
+        quiz.Mode = request.Mode;
+        quiz.PassingScorePercent = request.Mode == QuizMode.Training ? request.PassingScorePercent : null;
+        quiz.AnonymousResults = request.Mode == QuizMode.Survey && request.AnonymousResults;
 
         await db.SaveChangesAsync(ct);
 
         await cache.RemoveAsync(QuizService.ActiveQuizzesCacheKey);
         logger.LogInformation("Quiz {QuizId} updated", quizId);
-        return MapToDetail(quiz);
+        return MapToDetail(quiz, hasAttempts);
+    }
+
+    private static void ValidateModeConfig(QuizMode mode, int? passingScorePercent)
+    {
+        if (mode == QuizMode.Training && passingScorePercent is null)
+            throw new DomainValidationException("Passing score is required for Training mode.");
     }
 
     public async Task<bool> DeleteQuizAsync(int quizId, CancellationToken ct = default)
@@ -200,7 +224,7 @@ public class AdminQuizService(ApplicationDbContext db, IDistributedCache cache, 
         return true;
     }
 
-    private static AdminQuizDetailViewModel MapToDetail(Quiz quiz)
+    private static AdminQuizDetailViewModel MapToDetail(Quiz quiz, bool modeLocked)
     {
         return new AdminQuizDetailViewModel
         {
@@ -211,6 +235,10 @@ public class AdminQuizService(ApplicationDbContext db, IDistributedCache cache, 
             CreatedByEmail = quiz.CreatedByEmail,
             PublishedAt = quiz.PublishedAt,
             IsPublished = quiz.IsPublished,
+            Mode = quiz.Mode,
+            PassingScorePercent = quiz.PassingScorePercent,
+            AnonymousResults = quiz.AnonymousResults,
+            ModeLocked = modeLocked,
             Questions = quiz.Questions
                 .OrderBy(q => q.DisplayOrder)
                 .Select(MapToQuestion)

@@ -8,8 +8,8 @@ public interface IAdminApiClient : IAuthApiClient
 {
     Task<PagedResult<AdminQuizListViewModel>> GetAdminQuizzesAsync(int page = 1, int pageSize = 20);
     Task<AdminQuizDetailViewModel?> GetAdminQuizAsync(int id);
-    Task<AdminQuizDetailViewModel?> CreateQuizAsync(string title, string? description);
-    Task<AdminQuizDetailViewModel?> UpdateQuizAsync(int id, string title, string? description, DateTime? publishedAt);
+    Task<AdminQuizDetailViewModel?> CreateQuizAsync(CreateQuizRequest request);
+    Task<AdminQuizDetailViewModel?> UpdateQuizAsync(int id, UpdateQuizRequest request);
     Task<bool> DeleteQuizAsync(int id);
 
     Task<AdminQuestionViewModel?> AddQuestionAsync(int quizId, string text, int displayOrder,

@@ -25,7 +25,7 @@ public class LeaderboardService(ApplicationDbContext db, IDistributedCache cache
 
         var results = await db.QuizAttempts
             .AsNoTracking()
-            .Where(a => a.CompletedAt != null)
+            .Where(a => a.CompletedAt != null && a.Quiz.Mode == QuizMode.Competitive)
             .GroupBy(a => new { a.QuizId, a.Quiz.Title })
             .Select(g => new
             {
@@ -61,7 +61,7 @@ public class LeaderboardService(ApplicationDbContext db, IDistributedCache cache
         // Step 1: DB-level grouping to find top N users by best score percentage.
         var topUsers = await db.QuizAttempts
             .AsNoTracking()
-            .Where(a => a.CompletedAt != null && a.TotalQuestions > 0)
+            .Where(a => a.CompletedAt != null && a.TotalQuestions > 0 && a.Quiz.Mode == QuizMode.Competitive)
             .GroupBy(a => new { a.UserId, a.User.DisplayName })
             .Select(g => new
             {
@@ -83,7 +83,8 @@ public class LeaderboardService(ApplicationDbContext db, IDistributedCache cache
         var topUserIds = topUsers.Select(u => u.UserId).ToList();
         var bestAttempts = await db.QuizAttempts
             .AsNoTracking()
-            .Where(a => topUserIds.Contains(a.UserId) && a.CompletedAt != null && a.TotalQuestions > 0)
+            .Where(a => topUserIds.Contains(a.UserId) && a.CompletedAt != null && a.TotalQuestions > 0
+                        && a.Quiz.Mode == QuizMode.Competitive)
             .Select(a => new { a.UserId, a.Score, a.TotalQuestions, QuizTitle = a.Quiz.Title })
             .ToListAsync(ct);
 

@@ -22,19 +22,16 @@ public class AdminApiClient(
         return await response.Content.ReadFromJsonAsync<AdminQuizDetailViewModel>(JsonOpts);
     }
 
-    public async Task<AdminQuizDetailViewModel?> CreateQuizAsync(string title, string? description)
+    public async Task<AdminQuizDetailViewModel?> CreateQuizAsync(CreateQuizRequest request)
     {
-        var response = await SendWithAuthAsync(HttpMethod.Post, "api/admin/quizzes",
-            new { title, description });
+        var response = await SendWithAuthAsync(HttpMethod.Post, "api/admin/quizzes", request);
         if (response is null || !response.IsSuccessStatusCode) return null;
         return await response.Content.ReadFromJsonAsync<AdminQuizDetailViewModel>(JsonOpts);
     }
 
-    public async Task<AdminQuizDetailViewModel?> UpdateQuizAsync(
-        int id, string title, string? description, DateTime? publishedAt)
+    public async Task<AdminQuizDetailViewModel?> UpdateQuizAsync(int id, UpdateQuizRequest request)
     {
-        var response = await SendWithAuthAsync(HttpMethod.Put, $"api/admin/quizzes/{id}",
-            new { title, description, publishedAt });
+        var response = await SendWithAuthAsync(HttpMethod.Put, $"api/admin/quizzes/{id}", request);
         if (response is null || !response.IsSuccessStatusCode) return null;
         return await response.Content.ReadFromJsonAsync<AdminQuizDetailViewModel>(JsonOpts);
     }

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using QuizProject.Contracts;
 
 namespace QuizProject.Domain.Models.Domain;
 
@@ -24,6 +25,12 @@ public class Quiz
 
     /// <summary>In-memory only — do not use in EF LINQ queries.</summary>
     public bool IsPublished => PublishedAt != null && PublishedAt <= DateTime.UtcNow;
+
+    public QuizMode Mode { get; set; } = QuizMode.Competitive;
+
+    [Range(1, 100)] public int? PassingScorePercent { get; set; }
+
+    public bool AnonymousResults { get; set; }
 
     public ICollection<Question> Questions { get; set; } = new List<Question>();
     public ICollection<QuizAttempt> Attempts { get; set; } = new List<QuizAttempt>();

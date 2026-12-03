@@ -12,6 +12,9 @@ public class AdminQuizListViewModel
     public DateTime? PublishedAt { get; set; }
     public bool IsPublished { get; set; }
     public int QuestionCount { get; set; }
+    public QuizMode Mode { get; set; }
+    public int? PassingScorePercent { get; set; }
+    public bool AnonymousResults { get; set; }
 }
 
 // Detail (with questions + correct answer highlighted)

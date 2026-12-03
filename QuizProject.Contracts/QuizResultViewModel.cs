@@ -9,5 +9,9 @@ public class QuizResultViewModel
     public double Percentage => ScoreHelper.Percentage(Score, TotalQuestions);
     public string Grade => ScoreHelper.Grade(Percentage);
 
+    public QuizMode Mode { get; set; }
+    public int? PassingScorePercent { get; set; }
+    public bool Passed => Mode == QuizMode.Training && PassingScorePercent is int t && Percentage >= t;
+
     public List<ResultAnswerViewModel> Answers { get; set; } = new();
 }
