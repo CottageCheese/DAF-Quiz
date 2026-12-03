@@ -47,20 +47,12 @@ else
     <div class="accordion" id="questionsAccordion">
         @foreach (var question in Model.Questions.OrderBy(q => q.DisplayOrder))
         {
-            <div class="accordion-item">
-                <h2 class="accordion-header" id="heading-@question.Id">
-                    <button class="accordion-button collapsed" type="button"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#collapse-@question.Id"
-                            aria-expanded="false"
-                            aria-controls="collapse-@question.Id">
-                        <span class="badge bg-secondary me-2">#@question.DisplayOrder</span>
-                        @question.Text
-                    </button>
-                </h2>
-                <div id="collapse-@question.Id" class="accordion-collapse collapse"
-                     aria-labelledby="heading-@question.Id">
-                    <div class="accordion-body">
+            <details class="accordion-item">
+                <summary class="accordion-header">
+                    <span class="badge bg-secondary me-2">#@question.DisplayOrder</span>
+                    @question.Text
+                </summary>
+                <div class="accordion-body">
                         <ul class="list-group mb-3">
                             @foreach (var answer in question.Answers)
                             {
@@ -90,9 +82,8 @@ else
                                 <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                             </form>
                         </div>
-                    </div>
                 </div>
-            </div>
+            </details>
         }
     </div>
 }

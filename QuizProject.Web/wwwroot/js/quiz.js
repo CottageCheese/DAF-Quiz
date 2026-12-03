@@ -1,13 +1,20 @@
 /* quiz.js — loaded globally */
 'use strict';
 
-// Auto-dismiss Bootstrap alerts after 8 seconds
+// Dismissible alerts: close-button + auto-dismiss after 8s. Vanilla JS, no Bootstrap dep.
 (function () {
+    function dismiss(alert) {
+        alert.classList.remove('show');
+        alert.style.transition = 'opacity 150ms linear';
+        alert.style.opacity = '0';
+        setTimeout(function () { alert.remove(); }, 160);
+    }
     document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('.alert-dismissible').forEach(function (alert) {
+            var btn = alert.querySelector('[data-bs-dismiss="alert"], .btn-close');
+            if (btn) btn.addEventListener('click', function () { dismiss(alert); });
             setTimeout(function () {
-                var bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
-                if (bsAlert) bsAlert.close();
+                if (alert.isConnected) dismiss(alert);
             }, 8000);
         });
     });

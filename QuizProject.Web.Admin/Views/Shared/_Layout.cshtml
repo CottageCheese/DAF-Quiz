@@ -117,10 +117,22 @@
     </div>
 </footer>
 
-<!-- Bootstrap 5.3 JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
-        crossorigin="anonymous"></script>
+<!-- Dismissible alerts: vanilla close + 8s auto-dismiss -->
+<script>
+    (function () {
+        function dismiss(a) {
+            a.classList.remove('show');
+            a.style.transition = 'opacity 150ms linear';
+            a.style.opacity = '0';
+            setTimeout(function () { a.remove(); }, 160);
+        }
+        document.querySelectorAll('.alert-dismissible').forEach(function (a) {
+            var btn = a.querySelector('[data-bs-dismiss="alert"], .btn-close');
+            if (btn) btn.addEventListener('click', function () { dismiss(a); });
+            setTimeout(function () { if (a.isConnected) dismiss(a); }, 8000);
+        });
+    })();
+</script>
 
 <!-- Theme toggle handler (P0.3) -->
 <script>
