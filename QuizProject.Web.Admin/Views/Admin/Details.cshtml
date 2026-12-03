@@ -36,6 +36,10 @@
         {
             <a asp-action="SurveyResults" asp-route-id="@Model.Id" class="btn btn-outline-info btn-sm">Survey results</a>
         }
+        @if (Model.Mode == QuizMode.Training && Model.ModeLocked)
+        {
+            <a asp-action="TrainingResults" asp-route-id="@Model.Id" class="btn btn-outline-success btn-sm">Training results</a>
+        }
         <a asp-action="Index" class="btn btn-outline-dark btn-sm">Back to list</a>
     </div>
 </div>

@@ -21,4 +21,5 @@ public interface IAdminApiClient : IAuthApiClient
     Task<bool> DeleteQuestionAsync(int quizId, int questionId);
 
     Task<SurveyResultsViewModel?> GetSurveyResultsAsync(int quizId);
+    Task<TrainingResultsViewModel?> GetTrainingResultsAsync(int quizId);
 }

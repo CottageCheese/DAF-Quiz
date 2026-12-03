@@ -80,6 +80,17 @@ public class AdminController(IAdminQuizService adminService) : ControllerBase
         return Ok(results);
     }
 
+    /// <summary>Returns per-user training completion results for a Training-mode quiz.</summary>
+    [HttpGet("quizzes/{id:int}/training-results")]
+    [ProducesResponseType(typeof(TrainingResultsViewModel), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetTrainingResults(int id, CancellationToken ct)
+    {
+        var results = await adminService.GetTrainingResultsAsync(id, ct);
+        if (results is null) return NotFound();
+        return Ok(results);
+    }
+
     /// <summary>Deletes a quiz and all its questions/answers.</summary>
     [HttpDelete("quizzes/{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

@@ -1363,6 +1363,46 @@ body.admin-body {
     .survey-bar__fill { transition: none; }
 }
 
+/* ============================================================
+   Training results page
+   ============================================================ */
+.training-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin: 18px 0 24px;
+}
+
+.training-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+}
+
+.training-stat__label {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.training-stat__value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+.training-stat--pass { border-left: 3px solid var(--success); }
+.training-stat--fail { border-left: 3px solid var(--warning, #f59e0b); }
+
+.training-table th, .training-table td { vertical-align: middle; }
+.training-table td .text-muted { margin-left: 4px; font-size: 0.85rem; }
+
 /* Print styles */
 @media print {
     nav, footer, .btn, form {

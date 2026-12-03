@@ -279,6 +279,76 @@ public class AdminQuizService(ApplicationDbContext db, IDistributedCache cache, 
         };
     }
 
+    public async Task<TrainingResultsViewModel?> GetTrainingResultsAsync(int quizId, CancellationToken ct = default)
+    {
+        var quiz = await db.Quizzes
+            .AsNoTracking()
+            .FirstOrDefaultAsync(q => q.Id == quizId, ct);
+
+        if (quiz is null || quiz.Mode != QuizMode.Training) return null;
+
+        var threshold = quiz.PassingScorePercent ?? 0;
+
+        var attempts = await db.QuizAttempts
+            .AsNoTracking()
+            .Where(a => a.QuizId == quizId && a.CompletedAt != null)
+            .Select(a => new
+            {
+                a.UserId,
+                UserEmail = a.User.Email ?? string.Empty,
+                a.Score,
+                a.TotalQuestions,
+                a.CompletedAt
+            })
+            .ToListAsync(ct);
+
+        var users = attempts
+            .GroupBy(a => a.UserId)
+            .Select(g =>
+            {
+                var best = g.OrderByDescending(a => a.TotalQuestions == 0 ? 0 : a.Score * 100.0 / a.TotalQuestions)
+                            .First();
+                var bestPct = best.TotalQuestions == 0
+                    ? 0
+                    : Math.Round(best.Score * 100.0 / best.TotalQuestions, 1);
+                var passed = bestPct >= threshold;
+                var firstPassed = g
+                    .Where(a => a.TotalQuestions > 0 && a.Score * 100.0 / a.TotalQuestions >= threshold)
+                    .OrderBy(a => a.CompletedAt)
+                    .FirstOrDefault()?.CompletedAt;
+
+                return new TrainingUserResult
+                {
+                    UserId = g.Key,
+                    UserEmail = g.First().UserEmail,
+                    AttemptCount = g.Count(),
+                    BestScore = best.Score,
+                    TotalQuestions = best.TotalQuestions,
+                    BestPercentage = bestPct,
+                    HasPassed = passed,
+                    LastAttemptAt = g.Max(a => a.CompletedAt!.Value),
+                    FirstPassedAt = firstPassed
+                };
+            })
+            .OrderByDescending(u => u.HasPassed)
+            .ThenByDescending(u => u.BestPercentage)
+            .ThenBy(u => u.UserEmail)
+            .ToList();
+
+        return new TrainingResultsViewModel
+        {
+            QuizId = quiz.Id,
+            QuizTitle = quiz.Title,
+            PassingScorePercent = threshold,
+            TotalAttempts = attempts.Count,
+            PassCount = users.Count(u => u.HasPassed),
+            FailCount = users.Count(u => !u.HasPassed),
+            UniqueUserCount = users.Count,
+            UniquePassedUserCount = users.Count(u => u.HasPassed),
+            Users = users
+        };
+    }
+
     private static AdminQuizDetailViewModel MapToDetail(Quiz quiz, bool modeLocked)
     {
         return new AdminQuizDetailViewModel

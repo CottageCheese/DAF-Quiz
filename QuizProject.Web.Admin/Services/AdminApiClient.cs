@@ -84,4 +84,11 @@ public class AdminApiClient(
         if (response is null || !response.IsSuccessStatusCode) return null;
         return await response.Content.ReadFromJsonAsync<SurveyResultsViewModel>(JsonOpts);
     }
+
+    public async Task<TrainingResultsViewModel?> GetTrainingResultsAsync(int quizId)
+    {
+        var response = await SendWithAuthAsync(HttpMethod.Get, $"api/admin/quizzes/{quizId}/training-results");
+        if (response is null || !response.IsSuccessStatusCode) return null;
+        return await response.Content.ReadFromJsonAsync<TrainingResultsViewModel>(JsonOpts);
+    }
 }
