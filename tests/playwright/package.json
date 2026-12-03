@@ -8,6 +8,8 @@
     "test:angular": "playwright test --project=angular",
     "test:visual": "playwright test visual --project=mvc",
     "test:visual:update": "playwright test visual --project=mvc --update-snapshots",
+    "test:visual:ng": "playwright test visual --project=angular",
+    "test:visual:ng:update": "playwright test visual --project=angular --update-snapshots",
     "report": "playwright show-report"
   },
   "devDependencies": {
