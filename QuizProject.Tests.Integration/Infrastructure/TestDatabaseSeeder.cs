@@ -101,7 +101,7 @@ public static class TestDatabaseSeeder
             questionIds[i] = question.Id;
 
             var correctAnswer = new Answer
-                { QuestionId = question.Id, Text = $"Correct Answer {i + 1}", IsCorrect = true };
+            { QuestionId = question.Id, Text = $"Correct Answer {i + 1}", IsCorrect = true };
             var wrongAnswer1 = new Answer { QuestionId = question.Id, Text = $"Wrong A {i + 1}", IsCorrect = false };
             var wrongAnswer2 = new Answer { QuestionId = question.Id, Text = $"Wrong B {i + 1}", IsCorrect = false };
             var wrongAnswer3 = new Answer { QuestionId = question.Id, Text = $"Wrong C {i + 1}", IsCorrect = false };
