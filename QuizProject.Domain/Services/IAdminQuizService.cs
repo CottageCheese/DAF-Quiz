@@ -24,4 +24,6 @@ public interface IAdminQuizService
         CancellationToken ct = default);
 
     Task<bool> DeleteQuestionAsync(int questionId, CancellationToken ct = default);
+
+    Task<SurveyResultsViewModel?> GetSurveyResultsAsync(int quizId, CancellationToken ct = default);
 }

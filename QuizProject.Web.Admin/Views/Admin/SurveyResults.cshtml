@@ -1,0 +1,61 @@
+@model SurveyResultsViewModel
+@{
+    ViewData["Title"] = $"Survey results: {Model.QuizTitle}";
+}
+
+<div class="admin-page">
+    <header class="page-head">
+        <div>
+            <h1>Survey results</h1>
+            <p class="sub">
+                @Model.QuizTitle · @Model.ResponseCount @(Model.ResponseCount == 1 ? "response" : "responses")
+                @if (Model.AnonymousResults)
+                {
+                    <span class="chip">Anonymous</span>
+                }
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Details" asp-route-id="@Model.QuizId" class="btn btn-outline-secondary btn-sm">Back to quiz</a>
+        </div>
+    </header>
+
+    @if (Model.ResponseCount == 0)
+    {
+        <div class="alert alert-info">No responses collected yet.</div>
+    }
+    else
+    {
+        <div class="survey-results">
+            @foreach (var q in Model.Questions.OrderBy(q => q.DisplayOrder))
+            {
+                <section class="survey-q">
+                    <h2 class="survey-q__title">
+                        <span class="survey-q__index">#@q.DisplayOrder</span> @q.QuestionText
+                    </h2>
+                    <p class="survey-q__meta">@q.TotalResponses @(q.TotalResponses == 1 ? "answer" : "answers")</p>
+
+                    <ul class="survey-bars">
+                        @foreach (var a in q.Answers)
+                        {
+                            <li class="survey-bar">
+                                <div class="survey-bar__label">
+                                    <span>@a.AnswerText</span>
+                                    <span class="survey-bar__value">@a.Count (@a.Percentage.ToString("0.#")%)</span>
+                                </div>
+                                <div class="survey-bar__track"
+                                     role="progressbar"
+                                     aria-valuenow="@((int)Math.Round(a.Percentage))"
+                                     aria-valuemin="0"
+                                     aria-valuemax="100"
+                                     aria-label="@a.AnswerText: @a.Percentage.ToString("0.#")%">
+                                    <div class="survey-bar__fill" style="width: @a.Percentage.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
+        </div>
+    }
+</div>

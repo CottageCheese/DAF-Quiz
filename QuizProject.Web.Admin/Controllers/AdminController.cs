@@ -114,6 +114,16 @@ public class AdminController(IAdminApiClient apiClient) : Controller
         return View(quiz);
     }
 
+    // Survey Results
+
+    [HttpGet]
+    public async Task<IActionResult> SurveyResults(int id)
+    {
+        var results = await apiClient.GetSurveyResultsAsync(id);
+        if (results is null) return NotFound();
+        return View(results);
+    }
+
     // Delete Quiz
 
     [HttpPost]

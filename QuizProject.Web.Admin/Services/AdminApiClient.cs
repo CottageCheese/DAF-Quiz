@@ -77,4 +77,11 @@ public class AdminApiClient(
             $"api/admin/quizzes/{quizId}/questions/{questionId}");
         return response?.IsSuccessStatusCode == true;
     }
+
+    public async Task<SurveyResultsViewModel?> GetSurveyResultsAsync(int quizId)
+    {
+        var response = await SendWithAuthAsync(HttpMethod.Get, $"api/admin/quizzes/{quizId}/survey-results");
+        if (response is null || !response.IsSuccessStatusCode) return null;
+        return await response.Content.ReadFromJsonAsync<SurveyResultsViewModel>(JsonOpts);
+    }
 }

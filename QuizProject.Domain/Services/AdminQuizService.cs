@@ -224,6 +224,61 @@ public class AdminQuizService(ApplicationDbContext db, IDistributedCache cache, 
         return true;
     }
 
+    public async Task<SurveyResultsViewModel?> GetSurveyResultsAsync(int quizId, CancellationToken ct = default)
+    {
+        var quiz = await db.Quizzes
+            .AsNoTracking()
+            .Include(q => q.Questions.OrderBy(qu => qu.DisplayOrder))
+            .ThenInclude(q => q.Answers)
+            .FirstOrDefaultAsync(q => q.Id == quizId, ct);
+
+        if (quiz is null || quiz.Mode != QuizMode.Survey) return null;
+
+        var questionIds = quiz.Questions.Select(q => q.Id).ToList();
+
+        var counts = await db.QuizAttemptAnswers
+            .AsNoTracking()
+            .Where(aa => questionIds.Contains(aa.QuestionId) && aa.Attempt.CompletedAt != null)
+            .GroupBy(aa => new { aa.QuestionId, aa.SelectedAnswerId })
+            .Select(g => new { g.Key.QuestionId, g.Key.SelectedAnswerId, Count = g.Count() })
+            .ToListAsync(ct);
+
+        var responseCount = await db.QuizAttempts
+            .AsNoTracking()
+            .CountAsync(a => a.QuizId == quizId && a.CompletedAt != null, ct);
+
+        return new SurveyResultsViewModel
+        {
+            QuizId = quiz.Id,
+            QuizTitle = quiz.Title,
+            ResponseCount = responseCount,
+            AnonymousResults = quiz.AnonymousResults,
+            Questions = quiz.Questions.Select(q =>
+            {
+                var qCounts = counts.Where(c => c.QuestionId == q.Id).ToList();
+                var total = qCounts.Sum(c => c.Count);
+                return new SurveyQuestionResult
+                {
+                    QuestionId = q.Id,
+                    QuestionText = q.Text,
+                    DisplayOrder = q.DisplayOrder,
+                    TotalResponses = total,
+                    Answers = q.Answers.Select(a =>
+                    {
+                        var count = qCounts.FirstOrDefault(c => c.SelectedAnswerId == a.Id)?.Count ?? 0;
+                        return new SurveyAnswerResult
+                        {
+                            AnswerId = a.Id,
+                            AnswerText = a.Text,
+                            Count = count,
+                            Percentage = total == 0 ? 0 : Math.Round(count * 100.0 / total, 1)
+                        };
+                    }).ToList()
+                };
+            }).ToList()
+        };
+    }
+
     private static AdminQuizDetailViewModel MapToDetail(Quiz quiz, bool modeLocked)
     {
         return new AdminQuizDetailViewModel

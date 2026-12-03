@@ -19,4 +19,6 @@ public interface IAdminApiClient : IAuthApiClient
         List<(string Text, bool IsCorrect)> answers);
 
     Task<bool> DeleteQuestionAsync(int quizId, int questionId);
+
+    Task<SurveyResultsViewModel?> GetSurveyResultsAsync(int quizId);
 }

@@ -32,8 +32,24 @@
     <div class="d-flex gap-2 flex-shrink-0">
         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-sm">Edit Quiz</a>
         <a asp-action="AddQuestion" asp-route-quizId="@Model.Id" class="btn btn-dark btn-sm">+ Add Question</a>
+        @if (Model.Mode == QuizMode.Survey && Model.ModeLocked)
+        {
+            <a asp-action="SurveyResults" asp-route-id="@Model.Id" class="btn btn-outline-info btn-sm">Survey results</a>
+        }
         <a asp-action="Index" class="btn btn-outline-dark btn-sm">Back to list</a>
     </div>
+</div>
+
+<div class="mb-3">
+    <span class="chip chip--mode-@Model.Mode.ToString().ToLower()">Mode: @Model.Mode</span>
+    @if (Model.Mode == QuizMode.Training && Model.PassingScorePercent is not null)
+    {
+        <span class="chip">Pass: @Model.PassingScorePercent%</span>
+    }
+    @if (Model.Mode == QuizMode.Survey && Model.AnonymousResults)
+    {
+        <span class="chip">Anonymous</span>
+    }
 </div>
 
 @if (!Model.Questions.Any())

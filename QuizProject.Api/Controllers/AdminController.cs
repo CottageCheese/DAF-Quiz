@@ -69,6 +69,17 @@ public class AdminController(IAdminQuizService adminService) : ControllerBase
         return Ok(quiz);
     }
 
+    /// <summary>Returns aggregated survey results for a Survey-mode quiz.</summary>
+    [HttpGet("quizzes/{id:int}/survey-results")]
+    [ProducesResponseType(typeof(SurveyResultsViewModel), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetSurveyResults(int id, CancellationToken ct)
+    {
+        var results = await adminService.GetSurveyResultsAsync(id, ct);
+        if (results is null) return NotFound();
+        return Ok(results);
+    }
+
     /// <summary>Deletes a quiz and all its questions/answers.</summary>
     [HttpDelete("quizzes/{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
