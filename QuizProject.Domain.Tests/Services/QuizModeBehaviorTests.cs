@@ -321,6 +321,70 @@ public class QuizModeBehaviorTests : DomainTestBase
         row.HasPassed.Should().BeTrue();
     }
 
+    // --- Mode-aware retake rules (StartAttemptAsync) ---
+
+    [Fact]
+    public async Task StartAttemptAsync_Competitive_SecondAttempt_Throws()
+    {
+        var seed = await DomainTestSeeder.SeedAsync(Db);
+        Db.QuizAttempts.Add(CompletedAttempt(seed.User.Id, seed.PublishedQuiz.Id, 1, 2));
+        await Db.SaveChangesAsync();
+
+        var quizSvc = NewQuizService();
+        var act = () => quizSvc.StartAttemptAsync(seed.PublishedQuiz.Id, seed.User.Id);
+
+        await act.Should().ThrowAsync<DomainValidationException>()
+            .WithMessage("*already completed*");
+    }
+
+    [Fact]
+    public async Task StartAttemptAsync_Survey_SecondAttempt_Throws()
+    {
+        var seed = await DomainTestSeeder.SeedAsync(Db);
+        seed.PublishedQuiz.Mode = QuizMode.Survey;
+        Db.QuizAttempts.Add(CompletedAttempt(seed.User.Id, seed.PublishedQuiz.Id, 0, 2));
+        await Db.SaveChangesAsync();
+
+        var quizSvc = NewQuizService();
+        var act = () => quizSvc.StartAttemptAsync(seed.PublishedQuiz.Id, seed.User.Id);
+
+        await act.Should().ThrowAsync<DomainValidationException>()
+            .WithMessage("*already submitted*");
+    }
+
+    [Fact]
+    public async Task StartAttemptAsync_Training_RetakeAllowedUntilPass()
+    {
+        var seed = await DomainTestSeeder.SeedAsync(Db);
+        seed.PublishedQuiz.Mode = QuizMode.Training;
+        seed.PublishedQuiz.PassingScorePercent = 70;
+        // Prior failed attempt (50%)
+        Db.QuizAttempts.Add(CompletedAttempt(seed.User.Id, seed.PublishedQuiz.Id, 1, 2));
+        await Db.SaveChangesAsync();
+
+        var quizSvc = NewQuizService();
+        var result = await quizSvc.StartAttemptAsync(seed.PublishedQuiz.Id, seed.User.Id);
+
+        result.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task StartAttemptAsync_Training_AfterPass_Throws()
+    {
+        var seed = await DomainTestSeeder.SeedAsync(Db);
+        seed.PublishedQuiz.Mode = QuizMode.Training;
+        seed.PublishedQuiz.PassingScorePercent = 70;
+        // Passing attempt (100%)
+        Db.QuizAttempts.Add(CompletedAttempt(seed.User.Id, seed.PublishedQuiz.Id, 2, 2));
+        await Db.SaveChangesAsync();
+
+        var quizSvc = NewQuizService();
+        var act = () => quizSvc.StartAttemptAsync(seed.PublishedQuiz.Id, seed.User.Id);
+
+        await act.Should().ThrowAsync<DomainValidationException>()
+            .WithMessage("*already passed*");
+    }
+
     // --- Leaderboard filters to Competitive only ---
 
     [Fact]
@@ -369,6 +433,19 @@ public class QuizModeBehaviorTests : DomainTestBase
 
         result.Should().BeEmpty();
     }
+
+    private QuizService NewQuizService() =>
+        new(Db, Cache, NullLogger<QuizService>.Instance, new NullQuizEventPublisher());
+
+    private static QuizAttempt CompletedAttempt(string userId, int quizId, int score, int total) => new()
+    {
+        UserId = userId,
+        QuizId = quizId,
+        StartedAt = DateTime.UtcNow.AddMinutes(-5),
+        CompletedAt = DateTime.UtcNow.AddMinutes(-4),
+        Score = score,
+        TotalQuestions = total
+    };
 
     private static ApplicationUser NewUser(string email) => new()
     {

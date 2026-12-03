@@ -3,6 +3,7 @@ using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 using QuizProject.Contracts;
 using QuizProject.Domain.Data;
+using QuizProject.Domain.Exceptions;
 using QuizProject.Domain.Extensions;
 using QuizProject.Domain.Models.Domain;
 
@@ -59,6 +60,33 @@ public class QuizService(
             .FirstOrDefaultAsync(ct);
 
         if (quiz is null) return null;
+
+        var completedAttempts = await db.QuizAttempts
+            .AsNoTracking()
+            .Where(a => a.QuizId == quizId && a.UserId == userId && a.CompletedAt != null)
+            .Select(a => new { a.Score, a.TotalQuestions })
+            .ToListAsync(ct);
+
+        if (completedAttempts.Count > 0)
+        {
+            switch (quiz.Mode)
+            {
+                case QuizMode.Competitive:
+                    throw new DomainValidationException(
+                        "You have already completed this quiz. Only one attempt is allowed.");
+                case QuizMode.Survey:
+                    throw new DomainValidationException(
+                        "You have already submitted a response to this survey.");
+                case QuizMode.Training:
+                    var threshold = quiz.PassingScorePercent ?? 0;
+                    var alreadyPassed = completedAttempts.Any(a =>
+                        a.TotalQuestions > 0 && a.Score * 100.0 / a.TotalQuestions >= threshold);
+                    if (alreadyPassed)
+                        throw new DomainValidationException(
+                            "You have already passed this training. No further attempts are needed.");
+                    break;
+            }
+        }
 
         var attempt = new QuizAttempt
         {

@@ -1,4 +1,6 @@
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using QuizProject.Contracts;
 
 namespace QuizProject.Tests.Integration.Infrastructure;
 
@@ -31,6 +33,25 @@ public abstract class IntegrationTestBase : IClassFixture<CustomWebApplicationFa
     {
         var auth = await _authHelper.LoginAsync(Seed.UserEmail, Seed.UserPassword);
         return CreateAuthenticatedClient(auth.AccessToken);
+    }
+
+    /// <summary>
+    /// Registers a brand-new user and returns an authenticated client for them.
+    /// Use when a test needs isolation from retake/one-attempt rules.
+    /// </summary>
+    protected async Task<HttpClient> CreateFreshUserClientAsync()
+    {
+        var suffix = Guid.NewGuid().ToString("N")[..12];
+        var request = new RegisterRequest
+        {
+            Email = $"u-{suffix}@test.local",
+            Password = "Password123!",
+            DisplayName = $"User-{suffix}"
+        };
+        var response = await Client.PostAsJsonAsync("/api/auth/register", request);
+        response.EnsureSuccessStatusCode();
+        var tokens = await response.Content.ReadFromJsonAsync<AuthResponse>();
+        return CreateAuthenticatedClient(tokens!.AccessToken);
     }
 
     protected async Task<string> GetAdminTokenAsync()

@@ -13,7 +13,7 @@ public class StartAttemptTests(CustomWebApplicationFactory factory) : Integratio
     [Fact]
     public async Task StartAttempt_PublishedQuiz_Returns200WithViewModel()
     {
-        var client = await CreateUserClientAsync();
+        var client = await CreateFreshUserClientAsync();
         var response = await client.PostAsync($"/api/quizzes/{Seed.PublishedQuizId}/start", null);
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -28,7 +28,7 @@ public class StartAttemptTests(CustomWebApplicationFactory factory) : Integratio
     [Fact]
     public async Task StartAttempt_EachQuestionHasAnswers_IsCorrectNotExposed()
     {
-        var client = await CreateUserClientAsync();
+        var client = await CreateFreshUserClientAsync();
         var response = await client.PostAsync($"/api/quizzes/{Seed.PublishedQuizId}/start", null);
 
         var raw = await response.Content.ReadAsStringAsync();

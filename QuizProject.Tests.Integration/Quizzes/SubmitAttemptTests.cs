@@ -11,7 +11,7 @@ public class SubmitAttemptTests(CustomWebApplicationFactory factory) : Integrati
 {
     private async Task<(HttpClient client, int attemptId, List<QuizAnswerViewModel>[] answers)> StartFreshAttemptAsync()
     {
-        var client = await CreateUserClientAsync();
+        var client = await CreateFreshUserClientAsync();
         var startResponse = await client.PostAsync($"/api/quizzes/{Seed.PublishedQuizId}/start", null);
         startResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var model = await startResponse.Content.ReadFromJsonAsync<TakeQuizViewModel>();
