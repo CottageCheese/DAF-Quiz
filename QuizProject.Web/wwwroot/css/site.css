@@ -5,34 +5,10 @@
    ============================================================ */
 
 :root {
-    /* Legacy aliases — now mapped to neon arcade tokens (defined below).
-       Kept so component rules compile until Phase 1 migration retires them. */
-    --color-primary: #7C5CFF;
-    --color-primary-dark: #5B3FE6;
-    --color-primary-focus-ring: rgba(124, 92, 255, 0.35);
-    --color-primary-hover-bg: rgba(124, 92, 255, 0.10);
-    --color-primary-selected-bg: rgba(124, 92, 255, 0.18);
-    --color-primary-selected-text: #E7ECF5;
-    --color-text: #E7ECF5;
-    --color-text-muted: #9AA4C0;
-    --color-border: #2A3350;
-    --color-border-light: #242C47;
-    --color-surface: #1B2238;
-    --color-bg: #0B1020;
-
-    /* Gradient & shadow tokens */
+    /* Legacy gradient + shadow tokens still referenced by Bootstrap-adjacent rules */
     --primary-gradient: linear-gradient(135deg, #7C5CFF 0%, #22D3EE 100%);
     --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 10px 30px -15px rgba(0, 0, 0, 0.6);
     --card-shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 20px 50px -20px rgba(0, 0, 0, 0.7);
-
-    /* Spacing scale */
-    --space-1: 0.25rem; /*  4px */
-    --space-2: 0.5rem; /*  8px */
-    --space-3: 0.75rem; /* 12px */
-    --space-4: 1rem; /* 16px */
-    --space-5: 1.25rem; /* 20px */
-    --space-6: 1.5rem; /* 24px */
-    --space-8: 2rem; /* 32px */
 
     /* Typography tokens */
     --font-size-sm: 0.875rem;
@@ -135,17 +111,6 @@
     --success: #3F6212;
     --warn: #92400E;
     --danger: #9F1239;
-
-    /* Legacy aliases — light theme */
-    --color-primary-selected-text: #0B1020;
-    --color-primary-hover-bg: rgba(124, 92, 255, 0.08);
-    --color-primary-selected-bg: rgba(124, 92, 255, 0.14);
-    --color-text: #0B1020;
-    --color-text-muted: #4A5272;
-    --color-border: #D9DDE8;
-    --color-border-light: #E6E9F2;
-    --color-surface: #FFFFFF;
-    --color-bg: #F7F8FC;
 }
 
 html { scroll-padding-top: 72px; }
@@ -293,13 +258,13 @@ html { scroll-padding-top: 72px; }
 /* Skip link */
 .skip-link:focus {
     position: fixed;
-    top: var(--space-2);
-    left: var(--space-2);
+    top: var(--s-2);
+    left: var(--s-2);
     z-index: 9999;
-    padding: var(--space-2) var(--space-4);
-    background: var(--color-primary);
-    color: var(--color-surface);
-    border-radius: var(--space-1);
+    padding: var(--s-2) var(--s-4);
+    background: var(--violet);
+    color: #fff;
+    border-radius: var(--s-1);
     font-weight: var(--font-weight-semibold);
     text-decoration: none;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
@@ -309,7 +274,7 @@ html { scroll-padding-top: 72px; }
 :focus-visible {
     outline: 3px solid var(--violet);
     outline-offset: 2px;
-    border-radius: var(--space-1);
+    border-radius: var(--s-1);
     box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.35);
 }
 
@@ -361,7 +326,7 @@ h1, h2, h3, h4, h5, h6, .brand, .display {
 }
 
 .text-muted {
-    color: var(--color-text-muted) !important; /* contrast 5.74:1 on #fff, 5.12:1 on #f8f9fa — AA */
+    color: var(--text-dim) !important; /* contrast 5.74:1 on #fff, 5.12:1 on #f8f9fa — AA */
 }
 
 /* Navbar: ensure nav links meet AA contrast on bg-primary (#0d6efd) */
@@ -382,8 +347,8 @@ h1, h2, h3, h4, h5, h6, .brand, .display {
 
 /* btn-outline-secondary: meet AA contrast on bg-light (#f8f9fa) */
 .btn-outline-secondary {
-    color: var(--color-text-muted);
-    border-color: var(--color-text-muted);
+    color: var(--text-dim);
+    border-color: var(--text-dim);
 }
 
 /* Bootstrap breadcrumb theming — override default blue + dim active color for both themes. */
@@ -400,29 +365,29 @@ h1, h2, h3, h4, h5, h6, .brand, .display {
 /* Quiz answer labels */
 .quiz-answer-label {
     cursor: pointer;
-    border: 2px solid var(--color-border);
-    border-radius: var(--space-2);
-    background-color: var(--color-surface);
-    color: var(--color-text);
+    border: 2px solid var(--border);
+    border-radius: var(--s-2);
+    background-color: #fff;
+    color: var(--text);
     transition: background-color var(--transition-speed) ease, border-color var(--transition-speed) ease;
 }
 
 .quiz-answer-label:hover {
-    background-color: var(--color-primary-hover-bg);
-    border-color: var(--color-primary);
+    background-color: color-mix(in oklab, var(--violet) 10%, transparent);
+    border-color: var(--violet);
 }
 
 .quiz-answer-label.active {
-    background-color: var(--color-primary-selected-bg);
-    border-color: var(--color-primary);
-    color: var(--color-primary-selected-text);
+    background-color: color-mix(in oklab, var(--violet) 18%, transparent);
+    border-color: var(--violet);
+    color: var(--text);
     font-weight: var(--font-weight-semibold);
 }
 
 /* Progress bar */
 .progress {
-    background-color: var(--color-border-light);
-    border-radius: var(--space-2);
+    background-color: var(--surface-hi);
+    border-radius: var(--s-2);
 }
 
 .quiz-progress-bar {
@@ -480,11 +445,11 @@ footer.bg-light {
 
 .card-header {
     border-bottom: none;
-    padding: var(--space-5);
+    padding: 20px;
 }
 
 .card-body {
-    padding: var(--space-6);
+    padding: var(--s-5);
 }
 
 .card.h-100:hover {
@@ -984,7 +949,7 @@ footer.bg-light {
 
 /* Buttons */
 .btn {
-    border-radius: var(--space-2);
+    border-radius: var(--s-2);
     font-weight: var(--font-weight-semibold);
     transition: all var(--transition-speed) ease;
     touch-action: manipulation;
@@ -2493,6 +2458,6 @@ footer.bg-light {
 
     .card {
         box-shadow: none !important;
-        border: 1px solid var(--color-border) !important;
+        border: 1px solid var(--border) !important;
     }
 }
