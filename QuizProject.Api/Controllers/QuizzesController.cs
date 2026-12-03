@@ -18,7 +18,10 @@ public class QuizzesController(IQuizService quizService) : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> GetQuizzes(CancellationToken ct)
     {
-        var quizzes = await quizService.GetActiveQuizzesAsync(ct);
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var quizzes = userId is null
+            ? await quizService.GetActiveQuizzesAsync(ct)
+            : await quizService.GetActiveQuizzesForUserAsync(userId, ct);
         return Ok(quizzes);
     }
 

@@ -9,4 +9,7 @@ public class QuizListViewModel
     public int AttemptCount { get; set; }
     public DateTime CreatedAt { get; set; }
     public QuizMode Mode { get; set; }
+    public bool UserHasCompleted { get; set; }
+    public bool UserHasPassed { get; set; }
+    public int? UserBestAttemptId { get; set; }
 }

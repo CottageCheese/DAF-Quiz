@@ -59,14 +59,45 @@ else
                         </span>
                     </div>
 
-                    <form asp-controller="Quiz" asp-action="Start" method="post">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="quizId" value="@quiz.Id"/>
-                        <button type="submit" class="btn-neon" aria-label="Start quiz: @quiz.Title">
-                            Start quiz
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
-                        </button>
-                    </form>
+                    @{
+                        var isTraining = quiz.Mode == QuizMode.Training;
+                        var blocked = quiz.UserHasCompleted && (!isTraining || quiz.UserHasPassed);
+                        var retake = isTraining && quiz.UserHasCompleted && !quiz.UserHasPassed;
+                    }
+
+                    @if (blocked)
+                    {
+                        <div class="quiz-card__status" role="status">
+                            @if (isTraining)
+                            {
+                                <span class="chip chip--status-pass" aria-label="Training passed">Passed</span>
+                            }
+                            else if (quiz.Mode == QuizMode.Survey)
+                            {
+                                <span class="chip chip--status-done" aria-label="Survey submitted">Submitted</span>
+                            }
+                            else
+                            {
+                                <span class="chip chip--status-done" aria-label="Quiz completed">Completed</span>
+                            }
+                            @if (quiz.UserBestAttemptId is int attemptId)
+                            {
+                                <a asp-controller="Quiz" asp-action="Results" asp-route-attemptId="@attemptId"
+                                   class="btn-ghost" aria-label="View your result for @quiz.Title">View result</a>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <form asp-controller="Quiz" asp-action="Start" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="quizId" value="@quiz.Id"/>
+                            <button type="submit" class="btn-neon" aria-label="@(retake ? "Retake" : "Start") quiz: @quiz.Title">
+                                @(retake ? "Retake training" : "Start quiz")
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+                            </button>
+                        </form>
+                    }
                 </article>
             </div>
         }

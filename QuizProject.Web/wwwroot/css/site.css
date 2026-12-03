@@ -566,6 +566,27 @@ footer.bg-light {
     background: color-mix(in oklab, var(--cyan) 10%, transparent);
 }
 
+.chip--status-pass {
+    color: var(--success);
+    border-color: color-mix(in oklab, var(--success) 50%, var(--border));
+    background: color-mix(in oklab, var(--success) 14%, transparent);
+    font-weight: 600;
+}
+
+.chip--status-done {
+    color: var(--text-dim);
+    border-color: var(--border);
+    background: var(--bg-elev);
+    font-weight: 600;
+}
+
+.quiz-card__status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
 .training-verdict {
     display: flex;
     flex-direction: column;

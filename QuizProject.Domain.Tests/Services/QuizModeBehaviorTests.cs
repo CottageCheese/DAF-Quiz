@@ -321,6 +321,65 @@ public class QuizModeBehaviorTests : DomainTestBase
         row.HasPassed.Should().BeTrue();
     }
 
+    // --- GetActiveQuizzesForUserAsync ---
+
+    [Fact]
+    public async Task GetActiveQuizzesForUserAsync_NoAttempts_FlagsAllFalse()
+    {
+        await DomainTestSeeder.SeedAsync(Db);
+        var quizSvc = NewQuizService();
+
+        var result = await quizSvc.GetActiveQuizzesForUserAsync("some-user");
+
+        result.Should().OnlyContain(q => !q.UserHasCompleted && !q.UserHasPassed);
+    }
+
+    [Fact]
+    public async Task GetActiveQuizzesForUserAsync_CompetitiveAttempt_SetsCompletedFlag()
+    {
+        var seed = await DomainTestSeeder.SeedAsync(Db);
+        var attempt = CompletedAttempt(seed.User.Id, seed.PublishedQuiz.Id, 1, 2);
+        Db.QuizAttempts.Add(attempt);
+        await Db.SaveChangesAsync();
+
+        var result = await NewQuizService().GetActiveQuizzesForUserAsync(seed.User.Id);
+
+        var quiz = result.Single(q => q.Id == seed.PublishedQuiz.Id);
+        quiz.UserHasCompleted.Should().BeTrue();
+        quiz.UserHasPassed.Should().BeTrue(); // Competitive: no threshold → 0 default
+        quiz.UserBestAttemptId.Should().Be(attempt.Id);
+    }
+
+    [Fact]
+    public async Task GetActiveQuizzesForUserAsync_TrainingFailure_PassedIsFalse()
+    {
+        var seed = await DomainTestSeeder.SeedAsync(Db);
+        seed.PublishedQuiz.Mode = QuizMode.Training;
+        seed.PublishedQuiz.PassingScorePercent = 70;
+        Db.QuizAttempts.Add(CompletedAttempt(seed.User.Id, seed.PublishedQuiz.Id, 1, 2));
+        await Db.SaveChangesAsync();
+
+        var result = await NewQuizService().GetActiveQuizzesForUserAsync(seed.User.Id);
+
+        var quiz = result.Single(q => q.Id == seed.PublishedQuiz.Id);
+        quiz.UserHasCompleted.Should().BeTrue();
+        quiz.UserHasPassed.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task GetActiveQuizzesForUserAsync_DoesNotMutateCachedList()
+    {
+        var seed = await DomainTestSeeder.SeedAsync(Db);
+        Db.QuizAttempts.Add(CompletedAttempt(seed.User.Id, seed.PublishedQuiz.Id, 2, 2));
+        await Db.SaveChangesAsync();
+
+        var quizSvc = NewQuizService();
+        _ = await quizSvc.GetActiveQuizzesForUserAsync(seed.User.Id);
+        var pristine = await quizSvc.GetActiveQuizzesAsync();
+
+        pristine.Should().OnlyContain(q => !q.UserHasCompleted && !q.UserHasPassed);
+    }
+
     // --- Mode-aware retake rules (StartAttemptAsync) ---
 
     [Fact]

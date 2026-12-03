@@ -49,6 +49,66 @@ public class QuizService(
         return result;
     }
 
+    public async Task<List<QuizListViewModel>> GetActiveQuizzesForUserAsync(string userId,
+        CancellationToken ct = default)
+    {
+        var cached = await GetActiveQuizzesAsync(ct);
+        // Clone so per-user flags don't leak into the shared cache entry.
+        var quizzes = cached.Select(q => new QuizListViewModel
+        {
+            Id = q.Id,
+            Title = q.Title,
+            Description = q.Description,
+            QuestionCount = q.QuestionCount,
+            AttemptCount = q.AttemptCount,
+            CreatedAt = q.CreatedAt,
+            Mode = q.Mode
+        }).ToList();
+
+        if (quizzes.Count == 0) return quizzes;
+
+        var quizIds = quizzes.Select(q => q.Id).ToList();
+
+        var attempts = await db.QuizAttempts
+            .AsNoTracking()
+            .Where(a => a.UserId == userId && a.CompletedAt != null && quizIds.Contains(a.QuizId))
+            .Select(a => new
+            {
+                a.Id,
+                a.QuizId,
+                a.Score,
+                a.TotalQuestions
+            })
+            .ToListAsync(ct);
+
+        if (attempts.Count == 0) return quizzes;
+
+        var passingByQuiz = await db.Quizzes
+            .AsNoTracking()
+            .Where(q => quizIds.Contains(q.Id))
+            .Select(q => new { q.Id, q.PassingScorePercent })
+            .ToDictionaryAsync(q => q.Id, q => q.PassingScorePercent ?? 0, ct);
+
+        var byQuiz = attempts.GroupBy(a => a.QuizId).ToDictionary(g => g.Key, g => g.ToList());
+
+        foreach (var quiz in quizzes)
+        {
+            if (!byQuiz.TryGetValue(quiz.Id, out var userAttempts)) continue;
+
+            quiz.UserHasCompleted = true;
+            var best = userAttempts
+                .OrderByDescending(a => a.TotalQuestions == 0 ? 0 : a.Score * 100.0 / a.TotalQuestions)
+                .First();
+            quiz.UserBestAttemptId = best.Id;
+
+            var threshold = passingByQuiz.GetValueOrDefault(quiz.Id);
+            var bestPct = best.TotalQuestions == 0 ? 0 : best.Score * 100.0 / best.TotalQuestions;
+            quiz.UserHasPassed = bestPct >= threshold;
+        }
+
+        return quizzes;
+    }
+
     public async Task<TakeQuizViewModel?> StartAttemptAsync(int quizId, string userId, CancellationToken ct = default)
     {
         var now = DateTime.UtcNow;
