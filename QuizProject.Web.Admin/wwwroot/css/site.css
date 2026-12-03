@@ -4,23 +4,6 @@
    Modern UI enhancements
    ============================================================ */
 
-:root {
-    /* Legacy gradient + shadow tokens still referenced by Bootstrap-adjacent rules */
-    --primary-gradient: linear-gradient(135deg, #7C5CFF 0%, #22D3EE 100%);
-    --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 10px 30px -15px rgba(0, 0, 0, 0.6);
-    --card-shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 20px 50px -20px rgba(0, 0, 0, 0.7);
-
-    /* Typography tokens */
-    --font-size-sm: 0.875rem;
-    --font-size-base: 1rem;
-    --font-weight-normal: 400;
-    --font-weight-semibold: 600;
-    --line-height-base: 1.6;
-
-    /* Transition */
-    --transition-speed: 0.2s;
-}
-
 /* ============================================================
    Neon Arcade design tokens (P0.1)
    Shared palette + brand + semantic + answer tiles + glows +
@@ -271,7 +254,7 @@ html { scroll-padding-top: 72px; }
     background: var(--violet);
     color: #fff;
     border-radius: var(--s-1);
-    font-weight: var(--font-weight-semibold);
+    font-weight: 600;
     text-decoration: none;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
@@ -322,8 +305,8 @@ body {
     color: var(--text);
     background-color: var(--bg);
     font-family: var(--font-body);
-    font-size: var(--font-size-base);
-    line-height: var(--line-height-base);
+    font-size: 1rem;
+    line-height: 1.6;
 }
 
 h1, h2, h3, h4, h5, h6, .brand, .display {
@@ -369,7 +352,7 @@ h1, h2, h3, h4, h5, h6, .brand, .display {
     border-radius: var(--s-2);
     background-color: #fff;
     color: var(--text);
-    transition: background-color var(--transition-speed) ease, border-color var(--transition-speed) ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .quiz-answer-label:hover {
@@ -381,7 +364,7 @@ h1, h2, h3, h4, h5, h6, .brand, .display {
     background-color: color-mix(in oklab, var(--violet) 18%, transparent);
     border-color: var(--violet);
     color: var(--text);
-    font-weight: var(--font-weight-semibold);
+    font-weight: 600;
 }
 
 /* Progress bar */
@@ -423,8 +406,8 @@ h1, h2, h3, h4, h5, h6, .brand, .display {
     border: 1px solid var(--border);
     background-color: var(--surface);
     color: var(--text);
-    box-shadow: var(--card-shadow);
-    transition: transform var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 10px 30px -15px rgba(0, 0, 0, 0.6);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
     border-radius: var(--r-md);
 }
 
@@ -440,7 +423,7 @@ footer.bg-light {
 
 .card:hover {
     transform: translateY(-4px);
-    box-shadow: var(--card-shadow-hover);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 20px 50px -20px rgba(0, 0, 0, 0.7);
 }
 
 .card-header {
@@ -454,19 +437,19 @@ footer.bg-light {
 
 .card.h-100:hover {
     transform: translateY(-4px);
-    box-shadow: var(--card-shadow-hover);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 20px 50px -20px rgba(0, 0, 0, 0.7);
 }
 
 /* Buttons */
 .btn {
     border-radius: var(--s-2);
-    font-weight: var(--font-weight-semibold);
-    transition: all var(--transition-speed) ease;
+    font-weight: 600;
+    transition: all 0.2s ease;
     touch-action: manipulation;
 }
 
 .btn-primary {
-    background: var(--primary-gradient);
+    background: linear-gradient(135deg, #7C5CFF 0%, #22D3EE 100%);
     border: none;
 }
 
@@ -482,16 +465,12 @@ footer.bg-light {
 /* Responsive table text */
 @media (max-width: 575.98px) {
     .table {
-        font-size: var(--font-size-sm);
+        font-size: 0.875rem;
     }
 }
 
 /* Reduced-motion (WCAG 2.3 / user preference) */
 @media (prefers-reduced-motion: reduce) {
-    :root {
-        --transition-speed: 0s;
-    }
-
     .card,
     .card.h-100 {
         transition: none;
