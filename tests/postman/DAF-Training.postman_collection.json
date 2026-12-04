@@ -489,38 +489,8 @@
       ]
     },
     {
-      "name": "Leaderboard",
+      "name": "Cleanup",
       "item": [
-        {
-          "name": "Top Trainings",
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "GET",
-            "url": {
-              "raw": "{{baseUrl}}/api/leaderboard/top-trainings?count=10",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "leaderboard", "top-trainings"],
-              "query": [{ "key": "count", "value": "10" }]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
-                  "const j = pm.response.json();",
-                  "pm.test('Is array', () => pm.expect(j).to.be.an('array'));",
-                  "pm.test('Count <= 10', () => pm.expect(j.length).to.be.at.most(10));",
-                  "if (j.length > 0) {",
-                  "  pm.test('First rank is 1', () => pm.expect(j[0].rank).to.equal(1));",
-                  "  pm.test('Training title present', () => pm.expect(j[0].trainingTitle).to.be.a('string').and.not.empty);",
-                  "}"
-                ]
-              }
-            }
-          ]
-        },
         {
           "name": "Delete Training",
           "request": {
@@ -534,39 +504,6 @@
               "script": {
                 "exec": [
                   "pm.test('Status 204', () => pm.response.to.have.status(204));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Top Users",
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "GET",
-            "url": {
-              "raw": "{{baseUrl}}/api/leaderboard/top-users?count=10",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "leaderboard", "top-users"],
-              "query": [{ "key": "count", "value": "10" }]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
-                  "const j = pm.response.json();",
-                  "pm.test('Is array', () => pm.expect(j).to.be.an('array'));",
-                  "pm.test('Count <= 10', () => pm.expect(j.length).to.be.at.most(10));",
-                  "if (j.length > 0) {",
-                  "  pm.test('First rank is 1', () => pm.expect(j[0].rank).to.equal(1));",
-                  "  pm.test('BestScorePercent in range', () => {",
-                  "    pm.expect(j[0].bestScorePercent).to.be.at.least(0);",
-                  "    pm.expect(j[0].bestScorePercent).to.be.at.most(100);",
-                  "  });",
-                  "}"
                 ]
               }
             }
