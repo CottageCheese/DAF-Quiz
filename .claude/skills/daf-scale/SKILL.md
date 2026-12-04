@@ -1,7 +1,7 @@
 ---
 name: daf-scale
 description: >
-  Scalability and performance audit for DAF-Quiz (EF Core 8, async ASP.NET Core).
+  Scalability and performance audit for DAF-Training (EF Core 8, async ASP.NET Core).
   Checks N+1 queries, missing includes, async/await misuse, unbounded list loads, and
   resource disposal. Use when: "perf check", "query audit", "/daf-scale", or when
   adding/modifying EF Core queries or service methods.
@@ -10,7 +10,7 @@ context: fork
 agent: Explore
 ---
 
-Scalability audit for DAF-Quiz. Scan $ARGUMENTS (if empty: Domain + API layers).
+Scalability audit for DAF-Training. Scan $ARGUMENTS (if empty: Domain + API layers).
 
 ## Current State
 
@@ -54,4 +54,4 @@ If category clean: `✅ <Category>: clean`
 
 ### Caching
 - [ ] Leaderboard / static data uses `IDistributedCache` (SQL Server-backed) not recomputed per request
-- [ ] Cache keys include discriminating params (user id, quiz id) to avoid cross-user pollution
+- [ ] Cache keys include discriminating params (user id, training id) to avoid cross-user pollution

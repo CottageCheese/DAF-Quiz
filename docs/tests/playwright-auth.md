@@ -8,10 +8,10 @@ API and Web must be running before Playwright executes:
 
 ```bash
 # Terminal 1
-cd QuizProject.Api && dotnet run
+cd TrainingProject.Api && dotnet run
 
 # Terminal 2
-cd QuizProject.Web && dotnet run
+cd TrainingProject.Web && dotnet run
 ```
 
 ## Two-Phase Execution
@@ -24,7 +24,7 @@ Runs once before all other projects (enforced via `dependencies: ['setup']` in `
 2. **MVC Admin login** — navigates to `/Account/Login`, fills `#Email`/`#Password`, submits, saves cookies
 3. **MVC User login** — same flow with user credentials
 4. **Angular User login** — navigates to `/login`, fills `input[type="email"]`/`input[type="password"]`, saves localStorage tokens
-5. **Seed test data** — hits API directly as admin to create a quiz attempt; saves IDs to `test-data.json`
+5. **Seed test data** — hits API directly as admin to create a training attempt; saves IDs to `test-data.json`
 
 ### Phase 2: Test projects (`mvc`, `angular`)
 
@@ -47,7 +47,7 @@ All saved to `tests/playwright/.auth/` (git-ignored):
 | `mvc-admin.json` | ASP.NET Core cookies (auth, session, CSRF) | `mvc/admin.spec.ts` |
 | `mvc-user.json` | ASP.NET Core cookies (user role) | `mvc/user.spec.ts` |
 | `angular-user.json` | JWT access + refresh tokens in `localStorage` | `angular/user.spec.ts` |
-| `test-data.json` | Pre-created `quizId`, `questionId`, `attemptId` | All spec files via `beforeAll` |
+| `test-data.json` | Pre-created `trainingId`, `questionId`, `attemptId` | All spec files via `beforeAll` |
 
 ## Why It Works
 

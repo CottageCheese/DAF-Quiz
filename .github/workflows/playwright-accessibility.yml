@@ -42,13 +42,13 @@ jobs:
         run: dotnet dev-certs https
 
       - name: Build API
-        run: dotnet build QuizProject.Api/QuizProject.Api.csproj --configuration Release
+        run: dotnet build TrainingProject.Api/TrainingProject.Api.csproj --configuration Release
 
       - name: Build MVC Web
-        run: dotnet build QuizProject.Web/QuizProject.Web.csproj --configuration Release
+        run: dotnet build TrainingProject.Web/TrainingProject.Web.csproj --configuration Release
 
       - name: Build MVC Admin
-        run: dotnet build QuizProject.Web.Admin/QuizProject.Web.Admin.csproj --configuration Release
+        run: dotnet build TrainingProject.Web.Admin/TrainingProject.Web.Admin.csproj --configuration Release
 
       - name: Wait for SQL Server
         run: |
@@ -60,15 +60,15 @@ jobs:
 
       - name: Start API
         env:
-          ConnectionStrings__DefaultConnection: "Server=localhost,1433;Database=QuizDbA11y;User ID=sa;Password=DevCi_Strong@Passw0rd;TrustServerCertificate=True;"
-          AdminSettings__Email: ${{ vars.POSTMAN_ADMIN_EMAIL || 'admin@quiz.local' }}
+          ConnectionStrings__DefaultConnection: "Server=localhost,1433;Database=TrainingDbA11y;User ID=sa;Password=DevCi_Strong@Passw0rd;TrustServerCertificate=True;"
+          AdminSettings__Email: ${{ vars.POSTMAN_ADMIN_EMAIL || 'admin@training.local' }}
           AdminSettings__Password: ${{ secrets.POSTMAN_ADMIN_PASSWORD }}
           JwtSettings__SecretKey: ${{ secrets.POSTMAN_JWT_SECRET }}
           AllowedOrigins__0: "http://localhost:4200"
           AllowedOrigins__1: "https://localhost:5001"
           AllowedOrigins__2: "https://localhost:5003"
         run: |
-          nohup dotnet run --project QuizProject.Api/QuizProject.Api.csproj \
+          nohup dotnet run --project TrainingProject.Api/TrainingProject.Api.csproj \
             --configuration Release \
             --urls http://localhost:7000 > api.log 2>&1 &
           echo $! > api.pid
@@ -91,7 +91,7 @@ jobs:
           ASPNETCORE_ENVIRONMENT: Development
           ApiSettings__BaseUrl: "http://localhost:7000"
         run: |
-          nohup dotnet run --project QuizProject.Web/QuizProject.Web.csproj \
+          nohup dotnet run --project TrainingProject.Web/TrainingProject.Web.csproj \
             --configuration Release \
             --urls https://localhost:5001 > web.log 2>&1 &
           echo $! > web.pid
@@ -114,7 +114,7 @@ jobs:
           ASPNETCORE_ENVIRONMENT: Development
           ApiSettings__BaseUrl: "http://localhost:7000"
         run: |
-          nohup dotnet run --project QuizProject.Web.Admin/QuizProject.Web.Admin.csproj \
+          nohup dotnet run --project TrainingProject.Web.Admin/TrainingProject.Web.Admin.csproj \
             --configuration Release \
             --urls https://localhost:5003 > admin.log 2>&1 &
           echo $! > admin.pid
@@ -134,12 +134,12 @@ jobs:
 
       - name: Build Angular (CI config)
         run: npm ci && npm run build -- --configuration ci
-        working-directory: quiz-angular
+        working-directory: training-angular
 
       - name: Start Angular static server
         run: |
-          npx serve dist/quiz-angular/browser --single --listen 4200 --no-clipboard &
-        working-directory: quiz-angular
+          npx serve dist/training-angular/browser --single --listen 4200 --no-clipboard &
+        working-directory: training-angular
 
       - name: Wait for Angular
         run: |
@@ -166,7 +166,7 @@ jobs:
           MVC_BASE_URL: "https://localhost:5001"
           ANGULAR_BASE_URL: "http://localhost:4200"
           API_BASE_URL: "http://localhost:7000"
-          PLAYWRIGHT_ADMIN_EMAIL: ${{ vars.POSTMAN_ADMIN_EMAIL || 'admin@quiz.local' }}
+          PLAYWRIGHT_ADMIN_EMAIL: ${{ vars.POSTMAN_ADMIN_EMAIL || 'admin@training.local' }}
           PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.POSTMAN_ADMIN_PASSWORD }}
         run: npx playwright test
         working-directory: tests/playwright

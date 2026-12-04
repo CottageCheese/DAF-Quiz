@@ -2,20 +2,20 @@
 
 ## Overview
 
-When a quiz-taker submits an attempt the API publishes a `QuizAttemptCompletedEvent` to an Azure Service Bus topic. Two independent subscribers process the event asynchronously — the HTTP response is returned to the user before either subscriber runs.
+When a training-taker submits an attempt the API publishes a `TrainingAttemptCompletedEvent` to an Azure Service Bus topic. Two independent subscribers process the event asynchronously — the HTTP response is returned to the user before either subscriber runs.
 
 **Event flow:**
 
 ```
-POST /api/quizzes/attempts/{id}/submit
+POST /api/trainings/attempts/{id}/submit
     → score saved to database
-    → QuizAttemptCompletedEvent published to topic: quiz-events
+    → TrainingAttemptCompletedEvent published to topic: training-events
     → HTTP 200 returned to caller
 
     [background — decoupled from HTTP request]
     ├── leaderboard-invalidation subscription
     │       removes leaderboard cache keys so next read is fresh
-    └── quiz-result-notification subscription
+    └── training-result-notification subscription
             logs result (stub — replace with email/SignalR/push)
 ```
 
@@ -23,13 +23,13 @@ POST /api/quizzes/attempts/{id}/submit
 
 | Cache key | TTL | Invalidated by |
 |-----------|-----|----------------|
-| `quizzes:active` | 5 min | Admin create/update/delete/publish |
-| `leaderboard:top-quizzes:{count}` | 12 min | **Service Bus** — on every quiz submission |
-| `leaderboard:top-users:{count}` | 12 min | **Service Bus** — on every quiz submission |
+| `trainings:active` | 5 min | Admin create/update/delete/publish |
+| `leaderboard:top-trainings:{count}` | 12 min | **Service Bus** — on every training submission |
+| `leaderboard:top-users:{count}` | 12 min | **Service Bus** — on every training submission |
 
 Without Service Bus the leaderboard keys expired only after 12 minutes. With it, rankings update immediately after each submission.
 
-**When Service Bus is disabled** (empty `ConnectionStrings:ServiceBus`): a no-op `NullQuizEventPublisher` is registered. The app runs normally; leaderboard falls back to TTL-only invalidation. No SDK is loaded, no background threads start.
+**When Service Bus is disabled** (empty `ConnectionStrings:ServiceBus`): a no-op `NullTrainingEventPublisher` is registered. The app runs normally; leaderboard falls back to TTL-only invalidation. No SDK is loaded, no background threads start.
 
 ---
 
@@ -56,9 +56,9 @@ This starts:
 - `sb-emulator` — Service Bus emulator on port 5672, config mounted from `docs/service-bus-emulator-config.json`
 
 Pre-created on first run:
-- Topic: `quiz-events`
+- Topic: `training-events`
 - Subscription: `leaderboard-invalidation`
-- Subscription: `quiz-result-notification`
+- Subscription: `training-result-notification`
 
 Stop with `docker compose -f docker-compose.servicebus.yml down`.
 
@@ -69,7 +69,7 @@ Stop with `docker compose -f docker-compose.servicebus.yml down`.
 ```bash
 dotnet user-secrets set "ConnectionStrings:ServiceBus" \
   "Endpoint=sb://localhost;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=SAS_KEY_VALUE;UseDevelopmentEmulator=true;" \
-  --project QuizProject.Api
+  --project TrainingProject.Api
 ```
 
 > `appsettings.json` already has `"ServiceBus": ""` as a placeholder. Never commit a real connection string there.
@@ -77,7 +77,7 @@ dotnet user-secrets set "ConnectionStrings:ServiceBus" \
 ### 3. Run the API
 
 ```bash
-cd QuizProject.Api && dotnet run
+cd TrainingProject.Api && dotnet run
 ```
 
 Startup log will include:
@@ -93,22 +93,22 @@ No errors = emulator connected. If the emulator is unreachable the `ServiceBusCl
 
 ## Verify It Is Working
 
-Submit a quiz attempt (via the MVC app or Swagger at `https://localhost:7001/swagger`). Within a second the API logs should show:
+Submit a training attempt (via the MVC app or Swagger at `https://localhost:7001/swagger`). Within a second the API logs should show:
 
 ```
-info: QuizProject.Api.Messaging.ServiceBusQuizEventPublisher[0]
-      Published QuizAttemptCompletedEvent for attempt 42
+info: TrainingProject.Api.Messaging.ServiceBusTrainingEventPublisher[0]
+      Published TrainingAttemptCompletedEvent for attempt 42
 
-info: QuizProject.Api.Messaging.LeaderboardInvalidationConsumer[0]
-      Leaderboard cache invalidated after attempt 42 (quiz 1)
+info: TrainingProject.Api.Messaging.LeaderboardInvalidationConsumer[0]
+      Leaderboard cache invalidated after attempt 42 (training 1)
 
-info: QuizProject.Api.Messaging.QuizResultNotificationConsumer[0]
-      RESULT NOTIFICATION [stub] — 'Alice' completed 'History Quiz': 8/10 (80.0%)
+info: TrainingProject.Api.Messaging.TrainingResultNotificationConsumer[0]
+      RESULT NOTIFICATION [stub] — 'Alice' completed 'History Training': 8/10 (80.0%)
 ```
 
 Then call `GET /api/leaderboard/top-users` — the response reflects the new score immediately rather than waiting up to 12 minutes for the cache TTL.
 
-**If publish fails** (emulator stopped mid-run): the API logs an `Error` but the quiz result is still returned to the caller. The score is already committed to the database.
+**If publish fails** (emulator stopped mid-run): the API logs an `Error` but the training result is still returned to the caller. The score is already committed to the database.
 
 ---
 
@@ -119,19 +119,19 @@ Use an Azure Service Bus **Standard tier** namespace (Basic tier does not suppor
 Create the required resources:
 
 ```bash
-az servicebus namespace create --name daf-quiz-sb --resource-group <rg> --sku Standard
-az servicebus topic create --name quiz-events --namespace-name daf-quiz-sb --resource-group <rg>
-az servicebus topic subscription create --name leaderboard-invalidation --topic-name quiz-events --namespace-name daf-quiz-sb --resource-group <rg>
-az servicebus topic subscription create --name quiz-result-notification --topic-name quiz-events --namespace-name daf-quiz-sb --resource-group <rg>
+az servicebus namespace create --name daf-training-sb --resource-group <rg> --sku Standard
+az servicebus topic create --name training-events --namespace-name daf-training-sb --resource-group <rg>
+az servicebus topic subscription create --name leaderboard-invalidation --topic-name training-events --namespace-name daf-training-sb --resource-group <rg>
+az servicebus topic subscription create --name training-result-notification --topic-name training-events --namespace-name daf-training-sb --resource-group <rg>
 ```
 
 Set the connection string in Azure App Service configuration or Key Vault (never in `appsettings.json`):
 
 ```
-ConnectionStrings__ServiceBus=Endpoint=sb://daf-quiz-sb.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=...
+ConnectionStrings__ServiceBus=Endpoint=sb://daf-training-sb.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=...
 ```
 
-No code change is required — the same `ServiceBusQuizEventPublisher` and both consumers run against real Azure.
+No code change is required — the same `ServiceBusTrainingEventPublisher` and both consumers run against real Azure.
 
 ---
 
@@ -139,12 +139,12 @@ No code change is required — the same `ServiceBusQuizEventPublisher` and both 
 
 | File | Role |
 |------|------|
-| `QuizProject.Contracts/IQuizEventPublisher.cs` | Interface — lives in Contracts so `QuizService` (Domain) can depend on it without referencing Api |
-| `QuizProject.Contracts/QuizAttemptCompletedEvent.cs` | Message contract — a flat record with all data consumers need |
-| `QuizProject.Contracts/NullQuizEventPublisher.cs` | No-op registered when connection string is empty (CI, tests) |
-| `QuizProject.Api/Messaging/ServiceBusQuizEventPublisher.cs` | Serialises the event to JSON and sends to the `quiz-events` topic. Sets `MessageId = "attempt-{id}"` for idempotency |
-| `QuizProject.Api/Messaging/LeaderboardInvalidationConsumer.cs` | `BackgroundService` — reads `leaderboard-invalidation` subscription, removes cache keys |
-| `QuizProject.Api/Messaging/QuizResultNotificationConsumer.cs` | `BackgroundService` — reads `quiz-result-notification` subscription, logs result stub |
+| `TrainingProject.Contracts/ITrainingEventPublisher.cs` | Interface — lives in Contracts so `TrainingService` (Domain) can depend on it without referencing Api |
+| `TrainingProject.Contracts/TrainingAttemptCompletedEvent.cs` | Message contract — a flat record with all data consumers need |
+| `TrainingProject.Contracts/NullTrainingEventPublisher.cs` | No-op registered when connection string is empty (CI, tests) |
+| `TrainingProject.Api/Messaging/ServiceBusTrainingEventPublisher.cs` | Serialises the event to JSON and sends to the `training-events` topic. Sets `MessageId = "attempt-{id}"` for idempotency |
+| `TrainingProject.Api/Messaging/LeaderboardInvalidationConsumer.cs` | `BackgroundService` — reads `leaderboard-invalidation` subscription, removes cache keys |
+| `TrainingProject.Api/Messaging/TrainingResultNotificationConsumer.cs` | `BackgroundService` — reads `training-result-notification` subscription, logs result stub |
 
 `Program.cs` registration (after the Redis block):
 
@@ -153,13 +153,13 @@ var serviceBusConnection = builder.Configuration.GetConnectionString("ServiceBus
 if (!string.IsNullOrWhiteSpace(serviceBusConnection))
 {
     builder.Services.AddSingleton(new ServiceBusClient(serviceBusConnection));
-    builder.Services.AddSingleton<IQuizEventPublisher, ServiceBusQuizEventPublisher>();
+    builder.Services.AddSingleton<ITrainingEventPublisher, ServiceBusTrainingEventPublisher>();
     builder.Services.AddHostedService<LeaderboardInvalidationConsumer>();
-    builder.Services.AddHostedService<QuizResultNotificationConsumer>();
+    builder.Services.AddHostedService<TrainingResultNotificationConsumer>();
 }
 else
 {
-    builder.Services.AddSingleton<IQuizEventPublisher, NullQuizEventPublisher>();
+    builder.Services.AddSingleton<ITrainingEventPublisher, NullTrainingEventPublisher>();
 }
 ```
 

@@ -1,0 +1,18 @@
+@{
+    ViewData["Title"] = "Welcome";
+}
+
+<section class="splash">
+    <div class="splash__inner">
+        <div class="eyebrow">Internal tool</div>
+        <h1>Trainings, training &amp; surveys — in one place.</h1>
+        <p>Take assessments, complete training modules, and respond to company surveys. Sign in to see what's on your list.</p>
+        <div class="splash__cta">
+            <a asp-controller="Account" asp-action="Login" class="btn-neon" style="width: auto; padding-inline: 28px;">
+                Sign in
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </a>
+            <a asp-controller="Account" asp-action="Register" class="btn-ghost">Create account</a>
+        </div>
+    </div>
+</section>

@@ -6,11 +6,11 @@
         "Queues": [],
         "Topics": [
           {
-            "Name": "quiz-events",
+            "Name": "training-events",
             "Properties": {},
             "Subscriptions": [
               { "Name": "leaderboard-invalidation", "Properties": {} },
-              { "Name": "quiz-result-notification", "Properties": {} }
+              { "Name": "training-result-notification", "Properties": {} }
             ]
           }
         ]

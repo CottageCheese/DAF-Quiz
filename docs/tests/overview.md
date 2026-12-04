@@ -4,24 +4,24 @@ Three test suites at different layers of the stack.
 
 | Suite | Project | Scope | Speed |
 |-------|---------|-------|-------|
-| Unit | `QuizProject.Domain.Tests`, `QuizProject.Api.Tests` | Services in isolation, SQLite in-memory | Fast |
-| Integration | `QuizProject.Tests.Integration` | Full HTTP stack via WebApplicationFactory | Medium |
+| Unit | `TrainingProject.Domain.Tests`, `TrainingProject.Api.Tests` | Services in isolation, SQLite in-memory | Fast |
+| Integration | `TrainingProject.Tests.Integration` | Full HTTP stack via WebApplicationFactory | Medium |
 | Postman/Newman | `tests/postman/` | E2E against a running API | Slow |
 
 ## Quick Run
 
 ```bash
 # All unit + integration tests
-dotnet test QuizProject.sln
+dotnet test TrainingProject.sln
 
 # Domain unit tests only
-dotnet test QuizProject.Domain.Tests
+dotnet test TrainingProject.Domain.Tests
 
 # API unit tests only
-dotnet test QuizProject.Api.Tests
+dotnet test TrainingProject.Api.Tests
 
 # Integration tests only
-dotnet test QuizProject.Tests.Integration
+dotnet test TrainingProject.Tests.Integration
 
 # Postman/Newman E2E (API must be running)
 ./scripts/run-postman-tests.ps1 -AdminPassword "Admin123!" -UserPassword "User123!"
@@ -31,9 +31,9 @@ dotnet test QuizProject.Tests.Integration
 
 **Unit tests** verify business logic in isolation — scoring, grading, leaderboard ranking, token generation/rotation. No HTTP involved.
 
-**Integration tests** verify the HTTP surface — status codes, response shapes, auth enforcement, admin authorization, quiz visibility rules.
+**Integration tests** verify the HTTP surface — status codes, response shapes, auth enforcement, admin authorization, training visibility rules.
 
-**Postman tests** verify the full E2E flow — register, login, create quiz, publish, take quiz, submit, check leaderboard — against a live running server.
+**Postman tests** verify the full E2E flow — register, login, create training, publish, take training, submit, check leaderboard — against a live running server.
 
 ## Further Reading
 

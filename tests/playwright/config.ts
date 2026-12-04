@@ -5,7 +5,7 @@ export const MVC_ADMIN_BASE_URL = process.env.MVC_ADMIN_BASE_URL ?? 'https://loc
 export const ANGULAR_BASE_URL = process.env.ANGULAR_BASE_URL ?? 'http://localhost:4200';
 export const API_BASE_URL = process.env.API_BASE_URL ?? 'http://localhost:7000';
 
-export const ADMIN_EMAIL = process.env.PLAYWRIGHT_ADMIN_EMAIL ?? 'admin@quiz.local';
+export const ADMIN_EMAIL = process.env.PLAYWRIGHT_ADMIN_EMAIL ?? 'admin@training.local';
 export const ADMIN_PASSWORD = process.env.PLAYWRIGHT_ADMIN_PASSWORD ?? '';
 
 export const USER_EMAIL = 'playwright-a11y@test.local';

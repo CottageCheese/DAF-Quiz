@@ -63,22 +63,22 @@ setup('prepare accessibility test state', async ({ browser, request }) => {
   expect(adminLoginResp.ok()).toBeTruthy();
   const { accessToken: adminToken } = await adminLoginResp.json();
 
-  // Get admin quiz list to find a quiz ID
-  const quizzesResp = await request.get(`${API_BASE_URL}/api/admin/quizzes`, {
+  // Get admin training list to find a training ID
+  const trainingsResp = await request.get(`${API_BASE_URL}/api/admin/trainings`, {
     headers: { Authorization: `Bearer ${adminToken}` },
   });
-  expect(quizzesResp.ok()).toBeTruthy();
-  const quizzesData = await quizzesResp.json();
-  const items: { id: number; isPublished: boolean }[] = quizzesData.items ?? quizzesData;
-  const quizId: number = items.find(q => q.isPublished)?.id ?? items[0]?.id;
-  expect(quizId).toBeTruthy();
+  expect(trainingsResp.ok()).toBeTruthy();
+  const trainingsData = await trainingsResp.json();
+  const items: { id: number; isPublished: boolean }[] = trainingsData.items ?? trainingsData;
+  const trainingId: number = items.find(q => q.isPublished)?.id ?? items[0]?.id;
+  expect(trainingId).toBeTruthy();
 
-  // Get question ID from admin quiz detail
-  const quizDetailResp = await request.get(`${API_BASE_URL}/api/admin/quizzes/${quizId}`, {
+  // Get question ID from admin training detail
+  const trainingDetailResp = await request.get(`${API_BASE_URL}/api/admin/trainings/${trainingId}`, {
     headers: { Authorization: `Bearer ${adminToken}` },
   });
-  const quizDetail = await quizDetailResp.json();
-  const questionId: number = quizDetail.questions?.[0]?.id;
+  const trainingDetail = await trainingDetailResp.json();
+  const questionId: number = trainingDetail.questions?.[0]?.id;
 
   // Create a completed attempt as the test user
   const userLoginResp = await request.post(`${API_BASE_URL}/api/auth/login`, {
@@ -86,22 +86,22 @@ setup('prepare accessibility test state', async ({ browser, request }) => {
   });
   const { accessToken: userToken } = await userLoginResp.json();
 
-  const startResp = await request.post(`${API_BASE_URL}/api/quizzes/${quizId}/start`, {
+  const startResp = await request.post(`${API_BASE_URL}/api/trainings/${trainingId}/start`, {
     headers: { Authorization: `Bearer ${userToken}` },
   });
   expect(startResp.ok()).toBeTruthy();
-  const quizData = await startResp.json();
-  const attemptId: number = quizData.attemptId;
+  const trainingData = await startResp.json();
+  const attemptId: number = trainingData.attemptId;
 
-  const selections = quizData.questions.map((q: { questionId: number; answers: { answerId: number }[] }) => ({
+  const selections = trainingData.questions.map((q: { questionId: number; answers: { answerId: number }[] }) => ({
     questionId: q.questionId,
     selectedAnswerId: q.answers[0].answerId,
   }));
-  const submitResp = await request.post(`${API_BASE_URL}/api/quizzes/attempts/${attemptId}/submit`, {
+  const submitResp = await request.post(`${API_BASE_URL}/api/trainings/attempts/${attemptId}/submit`, {
     headers: { Authorization: `Bearer ${userToken}` },
     data: selections,
   });
   expect(submitResp.ok()).toBeTruthy();
 
-  fs.writeFileSync(TEST_DATA_PATH, JSON.stringify({ quizId, questionId, attemptId }, null, 2));
+  fs.writeFileSync(TEST_DATA_PATH, JSON.stringify({ trainingId, questionId, attemptId }, null, 2));
 });

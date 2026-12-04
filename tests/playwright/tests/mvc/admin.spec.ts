@@ -6,48 +6,48 @@ import { MVC_ADMIN_STATE_PATH, TEST_DATA_PATH } from '../../config';
 test.use({ storageState: MVC_ADMIN_STATE_PATH });
 
 test.describe('MVC admin pages', () => {
-  let quizId: number;
+  let trainingId: number;
   let questionId: number;
 
   test.beforeAll(async () => {
     const data = JSON.parse(fs.readFileSync(TEST_DATA_PATH, 'utf-8'));
-    quizId = data.quizId;
+    trainingId = data.trainingId;
     questionId = data.questionId;
   });
 
-  test('admin quiz list', async ({ page }, testInfo) => {
+  test('admin training list', async ({ page }, testInfo) => {
     await page.goto('/Admin/Index');
     await page.waitForLoadState('networkidle');
     await checkPageA11y(page, testInfo);
   });
 
-  test('create quiz', async ({ page }, testInfo) => {
+  test('create training', async ({ page }, testInfo) => {
     await page.goto('/Admin/Create');
     await page.waitForLoadState('networkidle');
     await checkPageA11y(page, testInfo);
   });
 
-  test('quiz details', async ({ page }, testInfo) => {
-    await page.goto(`/Admin/Details/${quizId}`);
+  test('training details', async ({ page }, testInfo) => {
+    await page.goto(`/Admin/Details/${trainingId}`);
     await page.waitForLoadState('networkidle');
     await checkPageA11y(page, testInfo);
   });
 
-  test('edit quiz', async ({ page }, testInfo) => {
-    await page.goto(`/Admin/Edit/${quizId}`);
+  test('edit training', async ({ page }, testInfo) => {
+    await page.goto(`/Admin/Edit/${trainingId}`);
     await page.waitForLoadState('networkidle');
     await checkPageA11y(page, testInfo);
   });
 
   test('add question', async ({ page }, testInfo) => {
-    await page.goto(`/Admin/AddQuestion?quizId=${quizId}`);
+    await page.goto(`/Admin/AddQuestion?trainingId=${trainingId}`);
     await page.waitForLoadState('networkidle');
     await checkPageA11y(page, testInfo);
   });
 
   test('edit question', async ({ page }, testInfo) => {
     test.skip(!questionId, 'No question ID available in test data');
-    await page.goto(`/Admin/EditQuestion?quizId=${quizId}&questionId=${questionId}`);
+    await page.goto(`/Admin/EditQuestion?trainingId=${trainingId}&questionId=${questionId}`);
     await page.waitForLoadState('networkidle');
     await checkPageA11y(page, testInfo);
   });

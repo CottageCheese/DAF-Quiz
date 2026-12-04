@@ -1,0 +1,86 @@
+@model TrainingResultsViewModel
+@{
+    ViewData["Title"] = $"Training results: {Model.TrainingTitle}";
+}
+
+<div class="admin-page">
+    <header class="page-head">
+        <div>
+            <h1>Training results</h1>
+            <p class="sub">
+                @Model.TrainingTitle · Passing score @Model.PassingScorePercent%
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Details" asp-route-id="@Model.TrainingId" class="btn btn-outline-secondary btn-sm">Back to training</a>
+        </div>
+    </header>
+
+    <section class="training-stats" aria-label="Training completion summary">
+        <div class="training-stat">
+            <span class="training-stat__label">Users</span>
+            <span class="training-stat__value">@Model.UniqueUserCount</span>
+        </div>
+        <div class="training-stat training-stat--pass">
+            <span class="training-stat__label">Passed</span>
+            <span class="training-stat__value">@Model.UniquePassedUserCount</span>
+        </div>
+        <div class="training-stat training-stat--fail">
+            <span class="training-stat__label">Not yet passed</span>
+            <span class="training-stat__value">@(Model.UniqueUserCount - Model.UniquePassedUserCount)</span>
+        </div>
+        <div class="training-stat">
+            <span class="training-stat__label">Attempts</span>
+            <span class="training-stat__value">@Model.TotalAttempts</span>
+        </div>
+    </section>
+
+    @if (Model.UniqueUserCount == 0)
+    {
+        <div class="alert alert-info">No completed attempts yet.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover training-table">
+                <thead>
+                    <tr>
+                        <th scope="col">User</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Best score</th>
+                        <th scope="col">Attempts</th>
+                        <th scope="col">Last attempt (UTC)</th>
+                        <th scope="col">First passed (UTC)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model.Users)
+                    {
+                        <tr>
+                            <td>@user.UserEmail</td>
+                            <td>
+                                @if (user.HasPassed)
+                                {
+                                    <span class="chip chip--mode-training">Passed</span>
+                                }
+                                else
+                                {
+                                    <span class="chip">In progress</span>
+                                }
+                            </td>
+                            <td>
+                                <strong>@user.BestScore / @user.TotalQuestions</strong>
+                                <span class="text-muted">(@user.BestPercentage.ToString("0.#")%)</span>
+                            </td>
+                            <td>@user.AttemptCount</td>
+                            <td>@user.LastAttemptAt.ToString("dd MMM yyyy HH:mm")</td>
+                            <td>
+                                @(user.FirstPassedAt?.ToString("dd MMM yyyy HH:mm") ?? "—")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,92 @@
+@model EditTrainingFormModel
+@{
+    ViewData["Title"] = "Edit training";
+}
+
+<div class="admin-page">
+    <header class="page-head">
+        <div>
+            <h1>Edit training</h1>
+            <p class="sub">Update details or schedule publication.</p>
+        </div>
+    </header>
+
+    <div class="a-form-wrap">
+        <div asp-validation-summary="ModelOnly" class="a-summary" role="alert" aria-live="assertive"></div>
+
+        <form asp-action="Edit" method="post" class="a-form-card" novalidate>
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id"/>
+
+            <fieldset class="a-fieldset">
+                <legend class="a-legend">Training details</legend>
+
+                <div class="a-field">
+                    <label asp-for="Title" class="a-label req">Title</label>
+                    <input asp-for="Title" class="a-input" autofocus aria-required="true"/>
+                    <span asp-validation-for="Title" class="a-err" role="alert" aria-live="polite"></span>
+                </div>
+
+                <div class="a-field">
+                    <label asp-for="Description" class="a-label">Description</label>
+                    <textarea asp-for="Description" class="a-textarea" rows="3"></textarea>
+                    <span asp-validation-for="Description" class="a-err" role="alert" aria-live="polite"></span>
+                </div>
+            </fieldset>
+
+            <fieldset class="a-fieldset">
+                <legend class="a-legend">Passing score</legend>
+
+                <input type="hidden" asp-for="Mode" value="Training"/>
+
+                <div class="a-field">
+                    <label asp-for="PassingScorePercent" class="a-label req">Passing score (%)</label>
+                    <input asp-for="PassingScorePercent" type="number" min="1" max="100"
+                           class="a-input a-input--sm" aria-describedby="passingscore-hint"/>
+                    <span id="passingscore-hint" class="a-help">Learners must reach this score to pass.</span>
+                    <span asp-validation-for="PassingScorePercent" class="a-err" role="alert" aria-live="polite"></span>
+                </div>
+            </fieldset>
+
+            <fieldset class="a-fieldset">
+                <legend class="a-legend">Publication</legend>
+
+                <div class="a-field">
+                    <label asp-for="PublishedAt" class="a-label">Publish date (UTC)</label>
+                    <input asp-for="PublishedAt" type="datetime-local" class="a-input"
+                           value="@(Model.PublishedAt.HasValue ? Model.PublishedAt.Value.ToString("yyyy-MM-ddTHH:mm") : "")"
+                           aria-describedby="publishedat-hint"/>
+                    <span id="publishedat-hint" class="a-help">
+                        Leave blank to keep as a draft. Future date = scheduled. Now or past = published immediately.
+                    </span>
+                    <span asp-validation-for="PublishedAt" class="a-err" role="alert" aria-live="polite"></span>
+                </div>
+            </fieldset>
+
+            <div class="a-form-actions">
+                <button type="submit" class="a-btn a-btn--primary">Save changes</button>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="a-btn">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    <script>
+        (function () {
+            var form = document.querySelector('form.a-form-card');
+            if (!form) return;
+            form.addEventListener('submit', function () {
+                setTimeout(function () {
+                    var bad = form.querySelector('.a-err.field-validation-error, .input-validation-error');
+                    if (bad) {
+                        var focusable = bad.closest('.a-field')?.querySelector('input,textarea,select');
+                        (focusable || bad).focus?.();
+                        (focusable || bad).scrollIntoView({ block: 'center', behavior: 'smooth' });
+                    }
+                }, 0);
+            });
+        })();
+    </script>
+}

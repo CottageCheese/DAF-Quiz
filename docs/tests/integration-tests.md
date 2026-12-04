@@ -1,6 +1,6 @@
 # Integration Tests
 
-Project: `QuizProject.Tests.Integration`
+Project: `TrainingProject.Tests.Integration`
 
 Full HTTP stack via `WebApplicationFactory<Program>`. Tests hit real endpoints with real middleware, auth, routing, and validation — only the database is swapped (SQL Server → SQLite in-memory).
 
@@ -8,13 +8,13 @@ Full HTTP stack via `WebApplicationFactory<Program>`. Tests hit real endpoints w
 
 ```bash
 # All integration tests
-dotnet test QuizProject.Tests.Integration
+dotnet test TrainingProject.Tests.Integration
 
 # Single collection
-dotnet test QuizProject.Tests.Integration --filter "Category=Auth"
+dotnet test TrainingProject.Tests.Integration --filter "Category=Auth"
 
 # Single test
-dotnet test QuizProject.Tests.Integration --filter "FullyQualifiedName~Login_ValidCredentials"
+dotnet test TrainingProject.Tests.Integration --filter "FullyQualifiedName~Login_ValidCredentials"
 ```
 
 ## Infrastructure
@@ -63,9 +63,9 @@ Seeded data:
 
 | Entity | Details |
 |--------|---------|
-| Published quiz | 3 questions, 4 answers each (1 correct, 3 wrong) |
-| Draft quiz | No `PublishedAt` |
-| Pre-completed attempt | User has a 3/3 attempt on the published quiz |
+| Published training | 3 questions, 4 answers each (1 correct, 3 wrong) |
+| Draft training | No `PublishedAt` |
+| Pre-completed attempt | User has a 3/3 attempt on the published training |
 
 All IDs and credentials are exposed via `TestSeedContext`.
 
@@ -80,7 +80,7 @@ Four xUnit collection fixtures isolate factory instances per domain:
 | Collection | Factory |
 |------------|---------|
 | `AuthTestsCollection` | Shared across Auth tests |
-| `QuizTestsCollection` | Shared across Quiz tests |
+| `TrainingTestsCollection` | Shared across Training tests |
 | `AdminTestsCollection` | Shared across Admin tests |
 | `LeaderboardTestsCollection` | Shared across Leaderboard tests |
 
@@ -127,80 +127,80 @@ Cover token rotation, replay detection, and explicit revocation.
 
 ---
 
-### Quizzes/GetQuizzesTests (4 methods)
+### Trainings/GetTrainingsTests (4 methods)
 
-`GET /api/quizzes`
+`GET /api/trainings`
 
 | Test | Expected |
 |------|----------|
-| `GetQuizzes_Authenticated_Returns200WithList` | 200, published quizzes only |
-| `GetQuizzes_DoesNotReturnDraftQuiz` | Draft quiz absent from response |
-| `GetQuizzes_NoAuth_Returns401` | 401 |
-| `GetQuizzes_ResponseShape_HasAllRequiredFields` | `Title`, `QuestionCount`, `CreatedAt` present |
+| `GetTrainings_Authenticated_Returns200WithList` | 200, published trainings only |
+| `GetTrainings_DoesNotReturnDraftTraining` | Draft training absent from response |
+| `GetTrainings_NoAuth_Returns401` | 401 |
+| `GetTrainings_ResponseShape_HasAllRequiredFields` | `Title`, `QuestionCount`, `CreatedAt` present |
 
 ---
 
-### Quizzes/StartAttemptTests (5 methods)
+### Trainings/StartAttemptTests (5 methods)
 
-`POST /api/quizzes/{id}/start`
+`POST /api/trainings/{id}/start`
 
 | Test | Expected |
 |------|----------|
-| `StartAttempt_PublishedQuiz_Returns200WithViewModel` | 200, attempt returned |
+| `StartAttempt_PublishedTraining_Returns200WithViewModel` | 200, attempt returned |
 | `StartAttempt_EachQuestionHasAnswers_IsCorrectNotExposed` | `isCorrect` absent from JSON |
-| `StartAttempt_DraftQuiz_Returns404` | 404 |
-| `StartAttempt_NonExistentQuiz_Returns404` | 404 |
+| `StartAttempt_DraftTraining_Returns404` | 404 |
+| `StartAttempt_NonExistentTraining_Returns404` | 404 |
 | `StartAttempt_NoAuth_Returns401` | 401 |
 
 ---
 
-### Quizzes/SubmitAttemptTests & Quizzes/GetResultTests
+### Trainings/SubmitAttemptTests & Trainings/GetResultTests
 
-`POST /api/quizzes/{id}/submit` and `GET /api/quizzes/{id}/result`
+`POST /api/trainings/{id}/submit` and `GET /api/trainings/{id}/result`
 
 Cover score calculation, grade labels, and result access authorization.
 
 ---
 
-### Admin/AdminQuizCrudTests (14 methods)
+### Admin/AdminTrainingCrudTests (14 methods)
 
-`/api/admin/quizzes` — requires `Admin` role.
+`/api/admin/trainings` — requires `Admin` role.
 
 | Test | Expected |
 |------|----------|
-| `GetAllQuizzes_Admin_Returns200WithDraftsAndPublished` | Admin sees draft + published |
-| `GetAllQuizzes_RegularUser_Returns403` | 403 Forbidden |
-| `GetAllQuizzes_NoAuth_Returns401` | 401 |
-| `GetQuiz_ExistingId_Returns200WithQuestionsAndAnswers` | `isCorrect` exposed to admin |
-| `GetQuiz_NonExistentId_Returns404` | 404 |
-| `CreateQuiz_ValidRequest_Returns201WithId` | 201, ID in body |
-| `CreateQuiz_MissingTitle_Returns400` | 400 validation error |
-| `CreateQuiz_TitleTooLong_Returns400` | Title max 200 chars |
-| `UpdateQuiz_SetPublishedAt_IsPublishedTrue` | Quiz becomes visible to users |
-| `UpdateQuiz_ClearPublishedAt_IsPublishedFalse` | Quiz hidden from users |
-| `UpdateQuiz_NonExistentId_Returns404` | 404 |
-| `DeleteQuiz_ExistingId_Returns204` | 204 No Content |
-| `DeleteQuiz_NonExistentId_Returns404` | 404 |
+| `GetAllTrainings_Admin_Returns200WithDraftsAndPublished` | Admin sees draft + published |
+| `GetAllTrainings_RegularUser_Returns403` | 403 Forbidden |
+| `GetAllTrainings_NoAuth_Returns401` | 401 |
+| `GetTraining_ExistingId_Returns200WithQuestionsAndAnswers` | `isCorrect` exposed to admin |
+| `GetTraining_NonExistentId_Returns404` | 404 |
+| `CreateTraining_ValidRequest_Returns201WithId` | 201, ID in body |
+| `CreateTraining_MissingTitle_Returns400` | 400 validation error |
+| `CreateTraining_TitleTooLong_Returns400` | Title max 200 chars |
+| `UpdateTraining_SetPublishedAt_IsPublishedTrue` | Training becomes visible to users |
+| `UpdateTraining_ClearPublishedAt_IsPublishedFalse` | Training hidden from users |
+| `UpdateTraining_NonExistentId_Returns404` | 404 |
+| `DeleteTraining_ExistingId_Returns204` | 204 No Content |
+| `DeleteTraining_NonExistentId_Returns404` | 404 |
 
-Admin tests call `EvictQuizCacheAsync()` before assertions that depend on fresh data.
+Admin tests call `EvictTrainingCacheAsync()` before assertions that depend on fresh data.
 
 ---
 
 ### Admin/AdminQuestionCrudTests
 
-`/api/admin/quizzes/{id}/questions` — add, update, delete questions within a quiz.
+`/api/admin/trainings/{id}/questions` — add, update, delete questions within a training.
 
 ---
 
 ### Leaderboard/LeaderboardTests (6 methods)
 
-`GET /api/leaderboard/quizzes` and `GET /api/leaderboard/users`
+`GET /api/leaderboard/trainings` and `GET /api/leaderboard/users`
 
 | Test | Expected |
 |------|----------|
-| `GetTopQuizzes_Returns200WithRankedList` | 200, ranked list |
-| `GetTopQuizzes_Anonymous_Returns200` | No auth required |
-| `GetTopQuizzes_CountDefault_Returns10OrFewer` | Default limit 10 |
-| `GetTopQuizzes_CountClamped_MaxIs50` | Max limit 50 |
+| `GetTopTrainings_Returns200WithRankedList` | 200, ranked list |
+| `GetTopTrainings_Anonymous_Returns200` | No auth required |
+| `GetTopTrainings_CountDefault_Returns10OrFewer` | Default limit 10 |
+| `GetTopTrainings_CountClamped_MaxIs50` | Max limit 50 |
 | `GetTopUsers_Returns200WithRankedList` | 200, ranked list |
 | `GetTopUsers_Anonymous_Returns200` | No auth required |

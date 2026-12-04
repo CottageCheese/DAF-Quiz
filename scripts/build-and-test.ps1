@@ -24,21 +24,21 @@ Ensure-Command -Name "npm"
 # ── .NET ────────────────────────────────────────────────────────────────────
 
 Step ".NET restore"
-dotnet restore "$root/QuizProject.sln"
+dotnet restore "$root/TrainingProject.sln"
 if ($LASTEXITCODE -ne 0) { throw "dotnet restore failed." }
 
 Step ".NET build"
-dotnet build "$root/QuizProject.sln" --no-restore --configuration Release
+dotnet build "$root/TrainingProject.sln" --no-restore --configuration Release
 if ($LASTEXITCODE -ne 0) { throw "dotnet build failed." }
 
 Step ".NET tests"
-dotnet test "$root/QuizProject.sln" --no-build --configuration Release
+dotnet test "$root/TrainingProject.sln" --no-build --configuration Release
 if ($LASTEXITCODE -ne 0) { throw "dotnet test failed." }
 
 # ── Angular ──────────────────────────────────────────────────────────────────
 
 Step "Angular install"
-Push-Location "$root/quiz-angular"
+Push-Location "$root/training-angular"
 try {
     npm ci
     if ($LASTEXITCODE -ne 0) { throw "npm ci failed." }

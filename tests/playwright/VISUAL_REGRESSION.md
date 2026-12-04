@@ -42,9 +42,9 @@ Failing diffs are attached to the HTML report (`playwright-report/index.html`) w
 - `/` (leaderboard, anon)
 - `/Account/Login` (anon)
 - `/Dashboard` (authed)
-- `/Quiz/Index` (authed)
+- `/Training/Index` (authed)
 - `/History` (authed)
-- `/Quiz/Results?attemptId=…` (authed)
+- `/Training/Results?attemptId=…` (authed)
 
 Admin surface + Angular are out of scope for this first baseline. Add later alongside the Phase 6 Angular port.
 

@@ -1,0 +1,127 @@
+@model TakeTrainingViewModel
+@{
+    ViewData["Title"] = $"Taking: {Model.TrainingTitle}";
+    var tileColors = new[] { "red", "blue", "amber", "green" };
+    var letters = new[] { "A", "B", "C", "D", "E", "F" };
+}
+
+<div class="training-shell">
+    <nav aria-label="Training breadcrumb" class="mb-3">
+        <ol class="breadcrumb" style="--bs-breadcrumb-divider: '/';">
+            <li class="breadcrumb-item">
+                <a asp-controller="Training" asp-action="Index">Trainings</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.TrainingTitle</li>
+        </ol>
+    </nav>
+
+    <div class="training-topline">
+        <p class="training-eyebrow">Training · <span>@Model.TrainingTitle</span></p>
+        <div class="training-timer" role="timer" aria-live="off" id="training-timer">
+            <span class="training-timer-dot" aria-hidden="true"></span>
+            <span id="training-timer-value">00:00</span>
+        </div>
+    </div>
+
+    <div aria-live="polite" aria-atomic="true" id="training-progress-announcement" class="visually-hidden"></div>
+
+    <div class="progress-neon" id="training-progress-bar" role="progressbar"
+         aria-label="Training progress"
+         aria-valuenow="0"
+         aria-valuemin="0"
+         aria-valuemax="@Model.TotalQuestions">
+        <div class="progress-neon-fill" id="progress-fill"></div>
+    </div>
+
+    <form asp-controller="Training" asp-action="Submit" method="post" id="training-form" novalidate>
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="AttemptId" value="@Model.AttemptId"/>
+
+        @for (var i = 0; i < Model.Questions.Count; i++)
+        {
+            var q = Model.Questions[i];
+            var isFirst = i == 0;
+
+            <section id="question-@i"
+                     class="training-question q-card @(isFirst ? "" : "d-none")"
+                     aria-labelledby="question-heading-@i"
+                     data-question-index="@i">
+                <div class="q-num">Question <strong>@(i + 1)</strong> of <strong>@Model.TotalQuestions</strong></div>
+                <h2 class="q-text" id="question-heading-@i" tabindex="-1">@q.Text</h2>
+
+                <input type="hidden" name="Selections[@i].QuestionId" value="@q.QuestionId"/>
+
+                <fieldset class="answers" role="radiogroup" aria-labelledby="question-heading-@i">
+                    <legend>Answer options for question @(i + 1)</legend>
+                    @for (var a = 0; a < q.Answers.Count; a++)
+                    {
+                        var answer = q.Answers[a];
+                        var answerId = $"answer-{i}-{answer.AnswerId}";
+                        var color = tileColors[a % tileColors.Length];
+                        var letter = letters[a % letters.Length];
+                        <label class="ans" data-c="@color" for="@answerId">
+                            <input type="radio"
+                                   class="training-answer-radio"
+                                   id="@answerId"
+                                   name="Selections[@i].SelectedAnswerId"
+                                   value="@answer.AnswerId"
+                                   required
+                                   aria-required="true"/>
+                            <span class="key" aria-hidden="true">@letter</span>
+                            <span class="ans-text">@answer.Text</span>
+                        </label>
+                    }
+                </fieldset>
+
+                <div class="q-actions">
+                    @if (i > 0)
+                    {
+                        <button type="button"
+                                class="btn-ghost training-prev-btn"
+                                data-target="@(i - 1)"
+                                aria-label="Go to previous question">
+                            &larr; Previous
+                        </button>
+                    }
+                    else
+                    {
+                        <span></span>
+                    }
+
+                    <div class="q-hint" aria-hidden="true">
+                        <kbd>A</kbd><kbd>B</kbd><kbd>C</kbd><kbd>D</kbd> · <kbd>Enter</kbd> next
+                    </div>
+
+                    @if (i < Model.Questions.Count - 1)
+                    {
+                        <button type="button"
+                                class="btn-neon training-next-btn"
+                                style="width: auto; padding-inline: 22px;"
+                                data-target="@(i + 1)"
+                                data-current="@i"
+                                aria-label="Go to next question">
+                            Next &rarr;
+                        </button>
+                    }
+                    else
+                    {
+                        <button type="submit"
+                                class="btn-neon training-submit-btn"
+                                style="width: auto; padding-inline: 22px;"
+                                data-current="@i"
+                                aria-label="Submit training and see your results">
+                            Submit training
+                        </button>
+                    }
+                </div>
+            </section>
+        }
+    </form>
+
+    <div class="q-dots" aria-hidden="true" id="training-dots">
+        @for (var i = 0; i < Model.TotalQuestions; i++)
+        {
+            <span class="q-dot @(i == 0 ? "current" : "")"></span>
+        }
+    </div>
+</div>

@@ -1,6 +1,6 @@
 # Playwright + Axe Accessibility Tests
 
-End-to-end accessibility tests for DAF-Quiz using [Playwright](https://playwright.dev/) and [axe-core](https://github.com/dequelabs/axe-core). Every page is scanned against WCAG 2 AA rules via `@axe-core/playwright`.
+End-to-end accessibility tests for DAF-Training using [Playwright](https://playwright.dev/) and [axe-core](https://github.com/dequelabs/axe-core). Every page is scanned against WCAG 2 AA rules via `@axe-core/playwright`.
 
 ## Prerequisites
 
@@ -60,7 +60,7 @@ Runs once before all suites. It:
 1. Registers the test user (`playwright-a11y@test.local`) — idempotent, safe to re-run.
 2. Logs in as admin on the **admin site** (`MVC_ADMIN_BASE_URL`) and as user on the **public site** (`MVC_BASE_URL`), saves cookie storage state to `.auth/`.
 3. Logs in as user on Angular, saves `localStorage` state to `.auth/`.
-4. Creates a completed quiz attempt via the API and writes `quizId` / `attemptId` to `.auth/test-data.json`.
+4. Creates a completed training attempt via the API and writes `trainingId` / `attemptId` to `.auth/test-data.json`.
 
 Storage state files are loaded per project in `playwright.config.ts` — tests never log in manually.
 

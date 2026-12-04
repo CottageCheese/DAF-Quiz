@@ -1,0 +1,105 @@
+@model List<TrainingListViewModel>
+@{
+    ViewData["Title"] = "Trainings";
+
+    string DifficultyFor(int questionCount) => questionCount switch
+    {
+        <= 5 => "easy",
+        <= 10 => "medium",
+        _ => "hard"
+    };
+
+    string DifficultyLabel(string key) => key switch
+    {
+        "easy" => "Easy",
+        "medium" => "Medium",
+        _ => "Hard"
+    };
+}
+
+<header class="mb-5">
+    <h1 class="display mb-2" style="font-size: clamp(28px, 4vw, 40px); font-weight: 700; letter-spacing: -0.02em;">Choose your training</h1>
+    <p class="text-dim mb-0" style="color: var(--text-dim); font-size: 15px;">Pick a module to start.</p>
+</header>
+
+@if (!Model.Any())
+{
+    <div class="training-grid-empty" role="status">
+        <div>
+            <h2 class="h5 mb-2">No trainings yet</h2>
+            <p class="mb-0">Nothing published right now. Check back soon.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var training in Model)
+        {
+            var diff = DifficultyFor(training.QuestionCount);
+            <div class="col">
+                <article class="training-card" aria-labelledby="training-title-@training.Id">
+                    <h2 id="training-title-@training.Id" class="training-card__title">@training.Title</h2>
+
+                    @if (!string.IsNullOrEmpty(training.Description))
+                    {
+                        <p class="training-card__desc">@training.Description</p>
+                    }
+
+                    <div class="training-card__meta">
+                        <span class="chip chip--mode-@training.Mode.ToString().ToLower()" aria-label="Mode: @training.Mode">@training.Mode</span>
+                        <span class="chip chip--difficulty-@diff" aria-label="Difficulty: @DifficultyLabel(diff)">@DifficultyLabel(diff)</span>
+                        <span class="chip" aria-label="@training.QuestionCount questions">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                            @training.QuestionCount
+                        </span>
+                        <span class="chip" aria-label="@training.AttemptCount attempts">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                            @training.AttemptCount
+                        </span>
+                    </div>
+
+                    @{
+                        var isTraining = training.Mode == TrainingMode.Training;
+                        var blocked = training.UserHasCompleted && (!isTraining || training.UserHasPassed);
+                        var retake = isTraining && training.UserHasCompleted && !training.UserHasPassed;
+                    }
+
+                    @if (blocked)
+                    {
+                        <div class="training-card__status" role="status">
+                            @if (isTraining)
+                            {
+                                <span class="chip chip--status-pass" aria-label="Training passed">Passed</span>
+                            }
+                            else if (training.Mode == TrainingMode.Survey)
+                            {
+                                <span class="chip chip--status-done" aria-label="Survey submitted">Submitted</span>
+                            }
+                            else
+                            {
+                                <span class="chip chip--status-done" aria-label="Training completed">Completed</span>
+                            }
+                            @if (training.UserBestAttemptId is int attemptId)
+                            {
+                                <a asp-controller="Training" asp-action="Results" asp-route-attemptId="@attemptId"
+                                   class="btn-ghost" aria-label="View your result for @training.Title">View result</a>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <form asp-controller="Training" asp-action="Start" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="trainingId" value="@training.Id"/>
+                            <button type="submit" class="btn-neon" aria-label="@(retake ? "Retake" : "Start") training: @training.Title">
+                                @(retake ? "Retake training" : "Start training")
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+                            </button>
+                        </form>
+                    }
+                </article>
+            </div>
+        }
+    </div>
+}

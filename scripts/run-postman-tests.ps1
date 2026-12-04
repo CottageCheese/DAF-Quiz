@@ -5,11 +5,11 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$UserPassword,
 
-    [string]$AdminEmail = "admin@quiz.local",
-    [string]$UserEmail = "user@quiz.local",
+    [string]$AdminEmail = "admin@training.local",
+    [string]$UserEmail = "user@training.local",
     [string]$BaseUrl = "http://localhost:5169",
-    [string]$CollectionFile = "tests/postman/DAF-Quiz.postman_collection.json",
-    [string]$EnvironmentFile = "tests/postman/DAF-Quiz.postman_environment.json",
+    [string]$CollectionFile = "tests/postman/DAF-Training.postman_collection.json",
+    [string]$EnvironmentFile = "tests/postman/DAF-Training.postman_environment.json",
     [string]$JunitOutput = "tests/postman/results.xml"
 )
 

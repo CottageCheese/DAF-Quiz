@@ -1,7 +1,7 @@
 ---
 name: daf-security
 description: >
-  Security audit for DAF-Quiz (ASP.NET Core 8, JWT, EF Core MVC).
+  Security audit for DAF-Training (ASP.NET Core 8, JWT, EF Core MVC).
   Checks JWT config, authorization attributes, cookie security, input validation, secrets,
   and HTTPS setup. Use when: "security check", "audit auth", "/daf-security", or before
   merging to main when auth/API changes are involved.
@@ -10,7 +10,7 @@ context: fork
 agent: Explore
 ---
 
-Security audit for DAF-Quiz. Scan $ARGUMENTS (if empty: full solution).
+Security audit for DAF-Training. Scan $ARGUMENTS (if empty: full solution).
 
 ## Current State
 
@@ -45,11 +45,11 @@ If category clean: `✅ <Category>: clean`
 - [ ] All admin controllers/actions have `[Authorize(Roles="Admin")]`
 - [ ] All non-public API endpoints have `[Authorize]`
 - [ ] No sensitive data reachable by unauthenticated callers
-- [ ] `PublishedAt` filter enforced — `null` quizzes never exposed to non-admins
+- [ ] `PublishedAt` filter enforced — `null` trainings never exposed to non-admins
 
 ### Cookie Security
 - [ ] Auth cookies: `HttpOnly = true`, `Secure = true`, `SameSite = Strict`
-- [ ] Public site cookie name `.QuizProject.Auth` — admin `.QuizProject.Admin.Auth` (must be isolated)
+- [ ] Public site cookie name `.TrainingProject.Auth` — admin `.TrainingProject.Admin.Auth` (must be isolated)
 - [ ] Session cookies contain no sensitive data (tokens stored via `ITokenStorageService` only)
 
 ### Input Validation

@@ -13,14 +13,14 @@ test.describe('MVC user pages', () => {
     attemptId = data.attemptId;
   });
 
-  test('quiz list', async ({ page }, testInfo) => {
-    await page.goto('/Quiz/Index');
+  test('training list', async ({ page }, testInfo) => {
+    await page.goto('/Training/Index');
     await page.waitForLoadState('networkidle');
     await checkPageA11y(page, testInfo);
   });
 
-  test('quiz results', async ({ page }, testInfo) => {
-    await page.goto(`/Quiz/Results?attemptId=${attemptId}`);
+  test('training results', async ({ page }, testInfo) => {
+    await page.goto(`/Training/Results?attemptId=${attemptId}`);
     await page.waitForLoadState('networkidle');
     await checkPageA11y(page, testInfo);
   });

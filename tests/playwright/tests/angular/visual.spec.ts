@@ -99,13 +99,13 @@ test.describe('Angular visual regression — user authed', () => {
 
   for (const vp of VIEWPORTS) {
     for (const theme of THEMES) {
-      test(`quiz list @ ${vp.name}w ${theme}`, async ({ page }) => {
+      test(`training list @ ${vp.name}w ${theme}`, async ({ page }) => {
         await setTheme(page, theme);
         await page.setViewportSize({ width: vp.width, height: vp.height });
-        await page.goto('/quizzes');
+        await page.goto('/trainings');
         await page.waitForLoadState('networkidle');
         await freezeAnimations(page);
-        await expect(page).toHaveScreenshot(`ng-quiz-list-${vp.name}-${theme}.png`, {
+        await expect(page).toHaveScreenshot(`ng-training-list-${vp.name}-${theme}.png`, {
           fullPage: false,
           maxDiffPixelRatio: 0.01,
         });
@@ -124,14 +124,14 @@ test.describe('Angular visual regression — user authed', () => {
         });
       });
 
-      test(`quiz result @ ${vp.name}w ${theme}`, async ({ page }) => {
+      test(`training result @ ${vp.name}w ${theme}`, async ({ page }) => {
         await setTheme(page, theme);
         await page.setViewportSize({ width: vp.width, height: vp.height });
-        await page.goto(`/quizzes/attempts/${attemptId}/result`);
+        await page.goto(`/trainings/attempts/${attemptId}/result`);
         await page.waitForLoadState('networkidle');
         await freezeAnimations(page);
         await page.waitForTimeout(100);
-        await expect(page).toHaveScreenshot(`ng-quiz-result-${vp.name}-${theme}.png`, {
+        await expect(page).toHaveScreenshot(`ng-training-result-${vp.name}-${theme}.png`, {
           fullPage: false,
           maxDiffPixelRatio: 0.015,
           mask: [page.locator('.result-hero'), page.locator('.breakdown')],

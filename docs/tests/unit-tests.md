@@ -6,23 +6,23 @@ Two projects cover unit-level testing. No HTTP, no running servers — just serv
 
 | Project | Tests Service(s) |
 |---------|-----------------|
-| `QuizProject.Domain.Tests` | `QuizService`, `AdminQuizService`, `LeaderboardService` |
-| `QuizProject.Api.Tests` | `TokenService` (JWT) |
+| `TrainingProject.Domain.Tests` | `TrainingService`, `AdminTrainingService`, `LeaderboardService` |
+| `TrainingProject.Api.Tests` | `TokenService` (JWT) |
 
 ## Run
 
 ```bash
 # Both projects
-dotnet test QuizProject.Domain.Tests
-dotnet test QuizProject.Api.Tests
+dotnet test TrainingProject.Domain.Tests
+dotnet test TrainingProject.Api.Tests
 
 # Single test by name
-dotnet test QuizProject.Domain.Tests --filter "FullyQualifiedName~SubmitAttemptAsync_AllCorrect"
+dotnet test TrainingProject.Domain.Tests --filter "FullyQualifiedName~SubmitAttemptAsync_AllCorrect"
 ```
 
 ## Infrastructure
 
-### DomainTestBase (`QuizProject.Domain.Tests/Infrastructure/`)
+### DomainTestBase (`TrainingProject.Domain.Tests/Infrastructure/`)
 
 Abstract base class all domain tests extend.
 
@@ -43,12 +43,12 @@ Seeds a minimal fixture for domain tests:
 | Seed | Value |
 |------|-------|
 | User | `testuser@test.local` |
-| Published quiz | 2 questions, each with 1 correct + 1 wrong answer |
-| Draft quiz | No `PublishedAt` |
+| Published training | 2 questions, each with 1 correct + 1 wrong answer |
+| Draft training | No `PublishedAt` |
 
-Returns a `SeedContext` record exposing `User`, `PublishedQuiz`, `DraftQuiz`, `QuestionIds[]`, `CorrectAnswerIds[]`, `WrongAnswerIds[]`.
+Returns a `SeedContext` record exposing `User`, `PublishedTraining`, `DraftTraining`, `QuestionIds[]`, `CorrectAnswerIds[]`, `WrongAnswerIds[]`.
 
-### ApiTestBase (`QuizProject.Api.Tests/Infrastructure/`)
+### ApiTestBase (`TrainingProject.Api.Tests/Infrastructure/`)
 
 Extends domain test infrastructure. Adds:
 
@@ -73,22 +73,22 @@ Helper: `CreateUserAsync(email, role)` — creates a user and assigns the given 
 
 ## Test Classes
 
-### QuizServiceTests (8 methods)
+### TrainingServiceTests (8 methods)
 
-Tests `QuizService` — what regular users interact with.
+Tests `TrainingService` — what regular users interact with.
 
 | Test | Verifies |
 |------|----------|
-| `GetActiveQuizzesAsync_ReturnsPublished_ExcludesDraft` | Only quizzes with `PublishedAt <= now` returned |
-| `GetActiveQuizzesAsync_ExcludesFuturePublishedAt` | Future `PublishedAt` excluded |
-| `StartAttemptAsync_Published_ReturnsViewModel` | Attempt initialised for published quiz |
-| `StartAttemptAsync_Draft_ReturnsNull` | Draft quiz returns null |
+| `GetActiveTrainingsAsync_ReturnsPublished_ExcludesDraft` | Only trainings with `PublishedAt <= now` returned |
+| `GetActiveTrainingsAsync_ExcludesFuturePublishedAt` | Future `PublishedAt` excluded |
+| `StartAttemptAsync_Published_ReturnsViewModel` | Attempt initialised for published training |
+| `StartAttemptAsync_Draft_ReturnsNull` | Draft training returns null |
 | `SubmitAttemptAsync_AllCorrect_ScoreEqualsTotal` | Perfect score calculated correctly |
 | `SubmitAttemptAsync_AllWrong_ScoreIsZero` | Zero score on all wrong answers |
 | `GetResultAsync_CompletedAttempt_ReturnsResult` | Result retrieved after completion |
 | `GetResultAsync_WrongUser_ReturnsNull` | Users cannot view other users' results |
 
-Plus 5 inline theory tests on `QuizResultViewModel.Grade`:
+Plus 5 inline theory tests on `TrainingResultViewModel.Grade`:
 
 | Score | Label |
 |-------|-------|
@@ -99,19 +99,19 @@ Plus 5 inline theory tests on `QuizResultViewModel.Grade`:
 
 ---
 
-### AdminQuizServiceTests (11 methods)
+### AdminTrainingServiceTests (11 methods)
 
-Tests `AdminQuizService` — admin CRUD over quizzes and questions.
+Tests `AdminTrainingService` — admin CRUD over trainings and questions.
 
 | Test | Verifies |
 |------|----------|
-| `GetAllQuizzesAsync_ReturnsBothPublishedAndDraft` | Admin sees all quizzes regardless of `PublishedAt` |
-| `GetAllQuizzesAsync_OrderedByCreatedAtDescending` | Newest first |
-| `CreateQuizAsync_PersistsWithCorrectMetadata` | Creates with correct fields |
-| `UpdateQuizAsync_UpdatesFields` | Title, description, `PublishedAt` all update |
-| `UpdateQuizAsync_NonExistent_ReturnsNull` | Returns null for missing quiz |
-| `DeleteQuizAsync_RemovesQuiz` | Quiz removed from DB |
-| `DeleteQuizAsync_NonExistent_ReturnsFalse` | Returns false for missing quiz |
+| `GetAllTrainingsAsync_ReturnsBothPublishedAndDraft` | Admin sees all trainings regardless of `PublishedAt` |
+| `GetAllTrainingsAsync_OrderedByCreatedAtDescending` | Newest first |
+| `CreateTrainingAsync_PersistsWithCorrectMetadata` | Creates with correct fields |
+| `UpdateTrainingAsync_UpdatesFields` | Title, description, `PublishedAt` all update |
+| `UpdateTrainingAsync_NonExistent_ReturnsNull` | Returns null for missing training |
+| `DeleteTrainingAsync_RemovesTraining` | Training removed from DB |
+| `DeleteTrainingAsync_NonExistent_ReturnsFalse` | Returns false for missing training |
 | `AddQuestionAsync_PersistsQuestionAndAnswers` | Creates question with answers |
 | `UpdateQuestionAsync_ReplacesAllAnswers` | Update replaces entire answer set |
 | `DeleteQuestionAsync_NonExistent_ReturnsFalse` | Returns false for missing question |
@@ -124,8 +124,8 @@ Tests `LeaderboardService` — ranking logic.
 
 | Test | Verifies |
 |------|----------|
-| `GetTopQuizzesAsync_RankedByCompletedAttemptCount` | Quizzes ranked by completion count |
-| `GetTopQuizzesAsync_ExcludesIncompleteAttempts` | Only completed attempts count |
+| `GetTopTrainingsAsync_RankedByCompletedAttemptCount` | Trainings ranked by completion count |
+| `GetTopTrainingsAsync_ExcludesIncompleteAttempts` | Only completed attempts count |
 | `GetTopUsersAsync_RankedByBestScorePercent` | Users ranked by best score percentage |
 | `GetTopUsersAsync_BestScorePercentRoundedToOneDecimal` | Score rounded to 1 decimal place |
 

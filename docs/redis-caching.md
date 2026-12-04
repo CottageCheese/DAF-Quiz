@@ -8,11 +8,11 @@ The API uses `IDistributedCache` throughout. Redis is optional — if the connec
 
 | Cache key | TTL | Invalidated by |
 |-----------|-----|----------------|
-| `quizzes:active` | 5 min | Any admin create/update/delete/publish on a quiz or question |
-| `leaderboard:top-quizzes:{count}` | 12 min | Expires only (no explicit invalidation) |
+| `trainings:active` | 5 min | Any admin create/update/delete/publish on a training or question |
+| `leaderboard:top-trainings:{count}` | 12 min | Expires only (no explicit invalidation) |
 | `leaderboard:top-users:{count}` | 12 min | Expires only (no explicit invalidation) |
 
-All keys are prefixed with `QuizProject:` by StackExchange.Redis (e.g. actual Redis key = `QuizProject:quizzes:active`).
+All keys are prefixed with `TrainingProject:` by StackExchange.Redis (e.g. actual Redis key = `TrainingProject:trainings:active`).
 
 ---
 
@@ -22,7 +22,7 @@ All keys are prefixed with `QuizProject:` by StackExchange.Redis (e.g. actual Re
 
 ```bash
 # Docker (easiest)
-docker run -d -p 6379:6379 --name quiz-redis redis:latest
+docker run -d -p 6379:6379 --name training-redis redis:latest
 
 # Or if Redis is installed locally
 redis-server
@@ -30,7 +30,7 @@ redis-server
 
 ### 2. Set the connection string
 
-Add to `QuizProject.Api/appsettings.Development.json`:
+Add to `TrainingProject.Api/appsettings.Development.json`:
 
 ```json
 {
@@ -45,7 +45,7 @@ Add to `QuizProject.Api/appsettings.Development.json`:
 ### 3. Run the API
 
 ```bash
-cd QuizProject.Api && dotnet run
+cd TrainingProject.Api && dotnet run
 ```
 
 Startup log will not show any Redis errors if the connection succeeded. If Redis is unreachable the app crashes at startup (StackExchange.Redis connects eagerly).
@@ -56,14 +56,14 @@ Startup log will not show any Redis errors if the connection succeeded. If Redis
 
 ### Check Redis has keys
 
-After hitting any quiz list or leaderboard endpoint:
+After hitting any training list or leaderboard endpoint:
 
 ```bash
 redis-cli keys "*"
 # Expected output:
-# QuizProject:quizzes:active
-# QuizProject:leaderboard:top-quizzes:10
-# QuizProject:leaderboard:top-users:10
+# TrainingProject:trainings:active
+# TrainingProject:leaderboard:top-trainings:10
+# TrainingProject:leaderboard:top-users:10
 ```
 
 ### Watch cache operations in real time
@@ -72,17 +72,17 @@ redis-cli keys "*"
 redis-cli monitor
 ```
 
-- First request → `SET QuizProject:quizzes:active ...`
-- Subsequent requests within TTL → `GET QuizProject:quizzes:active`
-- After admin publishes/edits quiz → `DEL QuizProject:quizzes:active`
+- First request → `SET TrainingProject:trainings:active ...`
+- Subsequent requests within TTL → `GET TrainingProject:trainings:active`
+- After admin publishes/edits training → `DEL TrainingProject:trainings:active`
 
 ### Check via application logs
 
 The services log cache misses at `Information`/`Debug` level:
 
 ```
-Cache miss for active quizzes — querying database
-Cache miss for top-quizzes (count=10) — querying database
+Cache miss for active trainings — querying database
+Cache miss for top-trainings (count=10) — querying database
 ```
 
 No log line = cache hit.
@@ -103,7 +103,7 @@ The `abortConnect=False` flag is recommended for Azure so the app does not crash
 
 ## How the code works
 
-`Program.cs` in `QuizProject.Api`:
+`Program.cs` in `TrainingProject.Api`:
 
 ```csharp
 var redisConnection = builder.Configuration.GetConnectionString("Redis");
@@ -112,7 +112,7 @@ if (!string.IsNullOrEmpty(redisConnection))
     builder.Services.AddStackExchangeRedisCache(options =>
     {
         options.Configuration = redisConnection;
-        options.InstanceName = "QuizProject:";
+        options.InstanceName = "TrainingProject:";
     });
 }
 else
@@ -123,4 +123,4 @@ else
 
 Services consume `IDistributedCache` via `DistributedCacheExtensions` (`GetAsync<T>` / `SetAsync<T>`) which serialize to/from UTF-8 JSON with camelCase naming.
 
-Cache invalidation in `AdminQuizService` calls `cache.RemoveAsync(QuizService.ActiveQuizzesCacheKey)` after any mutating operation on quizzes or questions.
+Cache invalidation in `AdminTrainingService` calls `cache.RemoveAsync(TrainingService.ActiveTrainingsCacheKey)` after any mutating operation on trainings or questions.

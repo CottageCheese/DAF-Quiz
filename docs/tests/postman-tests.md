@@ -8,7 +8,7 @@ Files live in `tests/postman/`.
 
 - Node.js + npm installed
 - API running locally (default: `http://localhost:5169`)
-- Admin and user accounts exist (seeded via `SeedData.InitialiseAsync` — `admin@quiz.local`)
+- Admin and user accounts exist (seeded via `SeedData.InitialiseAsync` — `admin@training.local`)
 
 ## Run
 
@@ -24,11 +24,11 @@ Full parameter list:
 |-----------|---------|-------------|
 | `-AdminPassword` | *(required)* | Admin account password |
 | `-UserPassword` | *(required)* | User account password |
-| `-AdminEmail` | `admin@quiz.local` | Admin email |
-| `-UserEmail` | `user@quiz.local` | User email |
+| `-AdminEmail` | `admin@training.local` | Admin email |
+| `-UserEmail` | `user@training.local` | User email |
 | `-BaseUrl` | `http://localhost:5169` | API base URL |
-| `-CollectionFile` | `tests/postman/DAF-Quiz.postman_collection.json` | Collection path |
-| `-EnvironmentFile` | `tests/postman/DAF-Quiz.postman_environment.json` | Environment path |
+| `-CollectionFile` | `tests/postman/DAF-Training.postman_collection.json` | Collection path |
+| `-EnvironmentFile` | `tests/postman/DAF-Training.postman_environment.json` | Environment path |
 | `-JunitOutput` | `tests/postman/results.xml` | JUnit XML report output path |
 
 The script installs Newman globally (`npm install --global newman`) then runs the collection. Throws on test failure.
@@ -36,11 +36,11 @@ The script installs Newman globally (`npm install --global newman`) then runs th
 ### Direct Newman command
 
 ```bash
-npx newman run tests/postman/DAF-Quiz.postman_collection.json \
-  --environment tests/postman/DAF-Quiz.postman_environment.json \
-  --env-var "adminEmail=admin@quiz.local" \
+npx newman run tests/postman/DAF-Training.postman_collection.json \
+  --environment tests/postman/DAF-Training.postman_environment.json \
+  --env-var "adminEmail=admin@training.local" \
   --env-var "adminPassword=Admin123!" \
-  --env-var "userEmail=user@quiz.local" \
+  --env-var "userEmail=user@training.local" \
   --env-var "userPassword=User123!" \
   --env-var "baseUrl=http://localhost:5169" \
   --reporters cli,junit \
@@ -54,14 +54,14 @@ The collection runs a full E2E flow in sequence:
 1. **Register** — creates a unique test user (email/displayName timestamped)
 2. **Login (User)** — stores `accessToken` + `refreshToken`
 3. **Login (Admin)** — stores `adminAccessToken`
-4. **Create Quiz** — admin creates a quiz, stores `quizId`
+4. **Create Training** — admin creates a training, stores `trainingId`
 5. **Add Question** — admin adds a question with answers
-6. **Publish Quiz** — admin sets `publishedAt`
-7. **Get Published Quizzes** — user sees the quiz
+6. **Publish Training** — admin sets `publishedAt`
+7. **Get Published Trainings** — user sees the training
 8. **Start Attempt** — user starts an attempt, stores `attemptId`
 9. **Submit Attempt** — user submits answers
 10. **Get Result** — user retrieves score and grade
-11. **Top Quizzes** — anonymous leaderboard check
+11. **Top Trainings** — anonymous leaderboard check
 12. **Top Users** — anonymous leaderboard check
 
 Each request has inline test scripts validating status codes and response shapes.
@@ -74,7 +74,7 @@ This means long-running test runs handle token expiry transparently.
 
 ## Environment File
 
-`tests/postman/DAF-Quiz.postman_environment.json` is committed with empty secret values. Never commit real passwords.
+`tests/postman/DAF-Training.postman_environment.json` is committed with empty secret values. Never commit real passwords.
 
 Credentials are injected at runtime via `--env-var` flags (script or CLI).
 

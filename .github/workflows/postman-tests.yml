@@ -40,7 +40,7 @@ jobs:
           node-version: "20"
 
       - name: Build API
-        run: dotnet build QuizProject.Api/QuizProject.Api.csproj --configuration Release
+        run: dotnet build TrainingProject.Api/TrainingProject.Api.csproj --configuration Release
 
       - name: Wait for SQL Server
         run: |
@@ -52,11 +52,11 @@ jobs:
 
       - name: Start API
         env:
-          ConnectionStrings__DefaultConnection: "Server=localhost,1433;Database=QuizDbCi;User ID=sa;Password=DevCi_Strong@Passw0rd;TrustServerCertificate=True;"
+          ConnectionStrings__DefaultConnection: "Server=localhost,1433;Database=TrainingDbCi;User ID=sa;Password=DevCi_Strong@Passw0rd;TrustServerCertificate=True;"
           AdminSettings__Password: ${{ secrets.POSTMAN_ADMIN_PASSWORD }}
           JwtSettings__SecretKey: ${{ secrets.POSTMAN_JWT_SECRET }}
         run: |
-          nohup dotnet run --project QuizProject.Api/QuizProject.Api.csproj --configuration Release --urls http://localhost:5169 > api.log 2>&1 &
+          nohup dotnet run --project TrainingProject.Api/TrainingProject.Api.csproj --configuration Release --urls http://localhost:5169 > api.log 2>&1 &
           echo $! > api.pid
 
       - name: Wait for API
@@ -77,8 +77,8 @@ jobs:
         env:
           ADMIN_PASSWORD: ${{ secrets.POSTMAN_ADMIN_PASSWORD }}
           USER_PASSWORD: ${{ secrets.POSTMAN_USER_PASSWORD }}
-          ADMIN_EMAIL: ${{ vars.POSTMAN_ADMIN_EMAIL || 'admin@quiz.local' }}
-          USER_EMAIL: ${{ vars.POSTMAN_USER_EMAIL || 'user@quiz.local' }}
+          ADMIN_EMAIL: ${{ vars.POSTMAN_ADMIN_EMAIL || 'admin@training.local' }}
+          USER_EMAIL: ${{ vars.POSTMAN_USER_EMAIL || 'user@training.local' }}
         run: |
           if (-not $env:ADMIN_PASSWORD) { throw "Missing secret POSTMAN_ADMIN_PASSWORD" }
           if (-not $env:USER_PASSWORD) { throw "Missing secret POSTMAN_USER_PASSWORD" }

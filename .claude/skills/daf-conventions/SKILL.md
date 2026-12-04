@@ -1,7 +1,7 @@
 ---
 name: daf-conventions
 description: >
-  Background architecture rules for DAF-Quiz. Apply automatically when writing or reviewing
+  Background architecture rules for DAF-Training. Apply automatically when writing or reviewing
   any code in this solution — no user invocation needed. Enforces layer boundaries, naming,
   DI lifetimes, and project-specific patterns from CLAUDE.md.
 user-invocable: false
@@ -9,37 +9,37 @@ user-invocable: false
 
 ## Layer Boundaries — ENFORCE ALWAYS
 
-**Web projects (`QuizProject.Web`, `QuizProject.Web.Admin`) MUST NOT:**
+**Web projects (`TrainingProject.Web`, `TrainingProject.Web.Admin`) MUST NOT:**
 - Reference `ApplicationDbContext` directly
-- Reference `QuizProject.Domain` services directly
+- Reference `TrainingProject.Domain` services directly
 - Access any EF Core types
 
 **All Web data access goes through:**
 - `IPublicApiClient` (public site) → calls API via HTTP
 - `IAdminApiClient` (admin site) → calls API via HTTP with JWT
 
-**API project (`QuizProject.Api`) owns:**
+**API project (`TrainingProject.Api`) owns:**
 - JWT issuance (`ITokenService` stays here — not moved to Domain)
 - `[Authorize]` / `[Authorize(Roles="Admin")]` enforcement
 
-**Domain project (`QuizProject.Domain`) owns:**
+**Domain project (`TrainingProject.Domain`) owns:**
 - `ApplicationDbContext`, EF Core entities, migrations
-- `IQuizService`, `IAdminQuizService`, `ILeaderboardService` implementations
+- `ITrainingService`, `IAdminTrainingService`, `ILeaderboardService` implementations
 
 ## Forbidden Patterns
 
-- **No repository pattern** — no `IRepository<T>`, no `IQuizRepository`. Services use `ApplicationDbContext` directly.
-- **No domain entities in API responses** — always map to contracts (`QuizProject.Contracts`) before returning
-- **No sub-namespaces in Contracts** — all DTOs/ViewModels in flat `QuizProject.Contracts` namespace
+- **No repository pattern** — no `IRepository<T>`, no `ITrainingRepository`. Services use `ApplicationDbContext` directly.
+- **No domain entities in API responses** — always map to contracts (`TrainingProject.Contracts`) before returning
+- **No sub-namespaces in Contracts** — all DTOs/ViewModels in flat `TrainingProject.Contracts` namespace
 
 ## Naming & Structure
 
-- Contracts: flat namespace `QuizProject.Contracts`, suffix `Dto` for API types, `ViewModel` for MVC views
+- Contracts: flat namespace `TrainingProject.Contracts`, suffix `Dto` for API types, `ViewModel` for MVC views
 - Services: interface `IXxxService` in Domain, implementation `XxxService` — register as scoped
 - Controllers: thin — delegate to services, no business logic
 - New features need all layers: Contracts → Domain service → API controller → Web client method → Web controller + views
 
-## Quiz Visibility Rule
+## Training Visibility Rule
 
 ```csharp
 // Regular users: PublishedAt <= DateTime.UtcNow
@@ -51,8 +51,8 @@ Never use `IsActive` boolean — `PublishedAt` nullable datetime is the single s
 
 | Site | Session cookie | Auth cookie |
 |------|---------------|-------------|
-| Public (`QuizProject.Web`) | `.QuizProject.Session` | `.QuizProject.Auth` |
-| Admin (`QuizProject.Web.Admin`) | `.QuizProject.Admin.Session` | `.QuizProject.Admin.Auth` |
+| Public (`TrainingProject.Web`) | `.TrainingProject.Session` | `.TrainingProject.Auth` |
+| Admin (`TrainingProject.Web.Admin`) | `.TrainingProject.Admin.Session` | `.TrainingProject.Admin.Auth` |
 
 Changing these breaks cross-site isolation.
 
@@ -65,5 +65,5 @@ Changing these breaks cross-site isolation.
 
 ## Seeded Admin
 
-Default admin: `admin@quiz.local` / `Admin123!` with `Admin` role via `SeedData.InitialiseAsync`.
+Default admin: `admin@training.local` / `Admin123!` with `Admin` role via `SeedData.InitialiseAsync`.
 Do not hardcode these credentials anywhere except `SeedData` — use environment config in production.

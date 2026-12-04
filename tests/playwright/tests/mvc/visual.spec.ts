@@ -100,13 +100,13 @@ test.describe('Visual regression — user authed', () => {
         });
       });
 
-      test(`quiz list @ ${vp.name}w ${theme}`, async ({ page }) => {
+      test(`training list @ ${vp.name}w ${theme}`, async ({ page }) => {
         await setTheme(page, theme);
         await page.setViewportSize({ width: vp.width, height: vp.height });
-        await page.goto('/Quiz/Index');
+        await page.goto('/Training/Index');
         await page.waitForLoadState('networkidle');
         await freezeAnimations(page);
-        await expect(page).toHaveScreenshot(`quiz-list-${vp.name}-${theme}.png`, {
+        await expect(page).toHaveScreenshot(`training-list-${vp.name}-${theme}.png`, {
           fullPage: true,
           maxDiffPixelRatio: 0.01,
         });
@@ -125,15 +125,15 @@ test.describe('Visual regression — user authed', () => {
         });
       });
 
-      test(`quiz results @ ${vp.name}w ${theme}`, async ({ page }) => {
+      test(`training results @ ${vp.name}w ${theme}`, async ({ page }) => {
         await setTheme(page, theme);
         await page.setViewportSize({ width: vp.width, height: vp.height });
-        await page.goto(`/Quiz/Results?attemptId=${attemptId}`);
+        await page.goto(`/Training/Results?attemptId=${attemptId}`);
         await page.waitForLoadState('networkidle');
         await freezeAnimations(page);
         // Wait for score count-up + ring fill to settle (frozen animations = instant)
         await page.waitForTimeout(100);
-        await expect(page).toHaveScreenshot(`quiz-results-${vp.name}-${theme}.png`, {
+        await expect(page).toHaveScreenshot(`training-results-${vp.name}-${theme}.png`, {
           fullPage: false,
           maxDiffPixelRatio: 0.015,
           mask: [
