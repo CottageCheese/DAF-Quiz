@@ -1390,7 +1390,7 @@ footer.bg-light {
 
 .result-row.wrong .verdict-tag {
     background: color-mix(in oklab, var(--wrong) 8%, transparent);
-    color: var(--wrong);
+    color: #ff9199;
     border: 1px solid color-mix(in oklab, var(--wrong) 35%, var(--border));
 }
 

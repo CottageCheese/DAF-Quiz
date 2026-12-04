@@ -9,7 +9,7 @@ describe('GradeBadgeComponent', () => {
     fixture = TestBed.createComponent(GradeBadgeComponent);
     fixture.componentRef.setInput('grade', grade);
     fixture.detectChanges();
-    return fixture.debugElement.query(By.css('.badge'));
+    return fixture.debugElement.query(By.css('.g-pill'));
   };
 
   beforeEach(() => {
@@ -19,21 +19,21 @@ describe('GradeBadgeComponent', () => {
   it('should show Excellent with bg-success', () => {
     const badge = create('Excellent');
     expect(badge.nativeElement.textContent.trim()).toBe('Excellent');
-    expect(badge.nativeElement.classList).toContain('bg-success');
+    expect(badge.nativeElement.classList).toContain('is-success');
   });
 
-  it('should show Good with bg-primary', () => {
+  it('should show Good with is-primary', () => {
     const badge = create('Good');
-    expect(badge.nativeElement.classList).toContain('bg-primary');
+    expect(badge.nativeElement.classList).toContain('is-primary');
   });
 
-  it('should show Pass with bg-warning', () => {
+  it('should show Pass with is-warn', () => {
     const badge = create('Pass');
-    expect(badge.nativeElement.classList).toContain('bg-warning');
+    expect(badge.nativeElement.classList).toContain('is-warn');
   });
 
-  it('should show Needs Improvement with bg-danger', () => {
+  it('should show Needs Improvement with is-danger', () => {
     const badge = create('Needs Improvement');
-    expect(badge.nativeElement.classList).toContain('bg-danger');
+    expect(badge.nativeElement.classList).toContain('is-danger');
   });
 });
