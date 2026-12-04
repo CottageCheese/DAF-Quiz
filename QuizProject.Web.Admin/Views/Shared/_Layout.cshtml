@@ -60,8 +60,15 @@
     @if (User.Identity?.IsAuthenticated == true)
     {
         <nav class="topbar-nav" aria-label="Primary">
-            <a href="/Admin" class="@(ctrl == "Admin" ? "active" : "")"
-               aria-current="@(ctrl == "Admin" ? "page" : null)">Quizzes</a>
+            @{
+                var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+                var isAudit = ctrl == "Admin" && action == "AuditLog";
+                var isQuizzes = ctrl == "Admin" && !isAudit;
+            }
+            <a href="/Admin" class="@(isQuizzes ? "active" : "")"
+               aria-current="@(isQuizzes ? "page" : null)">Quizzes</a>
+            <a href="/Admin/AuditLog" class="@(isAudit ? "active" : "")"
+               aria-current="@(isAudit ? "page" : null)">Audit log</a>
         </nav>
     }
     else

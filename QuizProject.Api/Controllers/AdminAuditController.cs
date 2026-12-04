@@ -1,0 +1,45 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using QuizProject.Contracts;
+using QuizProject.Domain.Data;
+
+namespace QuizProject.Api.Controllers;
+
+[ApiController]
+[Route("api/admin/audit")]
+[Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "Admin")]
+public class AdminAuditController(ApplicationDbContext db) : ControllerBase
+{
+    /// <summary>Returns the most recent training completion audit entries.</summary>
+    [HttpGet("training")]
+    [ProducesResponseType(typeof(List<TrainingAuditLogViewModel>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetTrainingAuditLog(
+        [FromQuery] int take = 200,
+        CancellationToken ct = default)
+    {
+        take = Math.Clamp(take, 1, 1000);
+
+        var entries = await db.TrainingAuditLogs
+            .AsNoTracking()
+            .OrderByDescending(l => l.RecordedAt)
+            .Take(take)
+            .Select(l => new TrainingAuditLogViewModel
+            {
+                AttemptId = l.AttemptId,
+                QuizId = l.QuizId,
+                QuizTitle = l.QuizTitle,
+                UserDisplayName = l.UserDisplayName,
+                Score = l.Score,
+                TotalQuestions = l.TotalQuestions,
+                Percentage = l.Percentage,
+                Passed = l.Passed,
+                CompletedAt = l.CompletedAt,
+                RecordedAt = l.RecordedAt
+            })
+            .ToListAsync(ct);
+
+        return Ok(entries);
+    }
+}

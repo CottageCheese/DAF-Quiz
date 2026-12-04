@@ -140,6 +140,15 @@ public class AdminController(IAdminApiClient apiClient) : Controller
         return View(results);
     }
 
+    // Audit Log
+
+    [HttpGet]
+    public async Task<IActionResult> AuditLog()
+    {
+        var entries = await apiClient.GetTrainingAuditLogAsync(200);
+        return View(entries);
+    }
+
     // Delete Quiz
 
     [HttpPost]

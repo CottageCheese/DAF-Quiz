@@ -22,4 +22,6 @@ public interface IAdminApiClient : IAuthApiClient
 
     Task<SurveyResultsViewModel?> GetSurveyResultsAsync(int quizId);
     Task<TrainingResultsViewModel?> GetTrainingResultsAsync(int quizId);
+
+    Task<List<TrainingAuditLogViewModel>> GetTrainingAuditLogAsync(int take = 200);
 }

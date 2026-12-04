@@ -91,4 +91,12 @@ public class AdminApiClient(
         if (response is null || !response.IsSuccessStatusCode) return null;
         return await response.Content.ReadFromJsonAsync<TrainingResultsViewModel>(JsonOpts);
     }
+
+    public async Task<List<TrainingAuditLogViewModel>> GetTrainingAuditLogAsync(int take = 200)
+    {
+        var response = await SendWithAuthAsync(HttpMethod.Get, $"api/admin/audit/training?take={take}");
+        if (response is null || !response.IsSuccessStatusCode) return new List<TrainingAuditLogViewModel>();
+        return await response.Content.ReadFromJsonAsync<List<TrainingAuditLogViewModel>>(JsonOpts)
+               ?? new List<TrainingAuditLogViewModel>();
+    }
 }
