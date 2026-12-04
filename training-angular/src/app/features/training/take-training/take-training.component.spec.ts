@@ -109,7 +109,7 @@ describe('TakeTrainingComponent', () => {
     mockTrainingService.submitTraining.and.returnValue(of(mockResult));
     component['selectAnswer'](1, 1);
     component['selectAnswer'](2, 3);
-    component['submit'](1, 2);
+    component['submit'](1);
     expect(mockTrainingService.submitTraining).toHaveBeenCalledWith(1, jasmine.any(Array));
     expect(mockRouter.navigate).toHaveBeenCalledWith(['/trainings/attempts', 1, 'result']);
   });

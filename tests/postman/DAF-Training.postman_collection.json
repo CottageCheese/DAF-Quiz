@@ -236,7 +236,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Postman Test Training\",\n  \"description\": \"Created via Postman\"\n}"
+              "raw": "{\n  \"title\": \"Postman Test Training\",\n  \"description\": \"Created via Postman\",\n  \"mode\": 2,\n  \"passingScorePercent\": 70\n}"
             }
           },
           "event": [
@@ -283,7 +283,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Postman Test Training\",\n  \"publishedAt\": \"{{$isoTimestamp}}\"\n}"
+              "raw": "{\n  \"title\": \"Postman Test Training\",\n  \"publishedAt\": \"{{$isoTimestamp}}\",\n  \"mode\": 2,\n  \"passingScorePercent\": 70\n}"
             }
           },
           "event": [

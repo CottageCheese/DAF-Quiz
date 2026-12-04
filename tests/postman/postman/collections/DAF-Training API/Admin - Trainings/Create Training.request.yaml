@@ -8,7 +8,9 @@ body:
   content: |-
     {
       "title": "Postman Test Training",
-      "description": "Created via Postman"
+      "description": "Created via Postman",
+      "mode": 2,
+      "passingScorePercent": 70
     }
 auth:
   type: bearer
