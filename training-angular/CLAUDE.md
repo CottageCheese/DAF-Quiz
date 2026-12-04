@@ -145,9 +145,6 @@ POST   /api/trainings/{trainingId}/start
 POST   /api/trainings/attempts/{attemptId}/submit
 GET    /api/trainings/attempts/{attemptId}/result
 GET    /api/trainings/my-history
-
-GET    /api/leaderboard/top-trainings
-GET    /api/leaderboard/top-users
 ```
 
 ### Auth Interceptor (`core/interceptors/auth.interceptor.ts`)

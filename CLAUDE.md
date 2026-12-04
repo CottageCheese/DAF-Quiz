@@ -1,6 +1,6 @@
 # DAF-Training
 
-ASP.NET Core 8 training application with JWT authentication, admin management, and a leaderboard.
+ASP.NET Core 8 training application with JWT authentication and admin management.
 
 ## Solution Structure
 
@@ -10,7 +10,7 @@ TrainingProject.sln
 ├── TrainingProject.Domain/           # Entities, EF Core, domain services
 ├── TrainingProject.Api/              # REST API (JWT Bearer, ASP.NET Identity)
 ├── TrainingProject.Web.Common/       # Shared web infrastructure (session, cookie auth, ApiClientBase)
-├── TrainingProject.Web/              # Public MVC site (leaderboard, training-taking, registration)
+├── TrainingProject.Web/              # Public MVC site (training-taking, registration, history)
 ├── TrainingProject.Web.Admin/        # Admin MVC site (training/question CRUD, admin-only)
 ├── training-angular/                 # Angular SPA client (separate frontend)
 ├── TrainingProject.Domain.Tests/     # xUnit unit tests for domain services (SQLite in-memory)
@@ -58,7 +58,7 @@ cd TrainingProject.Tests.Integration && dotnet test
 
 > **AVOID the Repository pattern.** Do not introduce `IRepository<T>` or any repository abstraction. Services use `ApplicationDbContext` (EF Core) directly.
 
-- **Services**: `ITrainingService`, `IAdminTrainingService`, `ILeaderboardService` in `TrainingProject.Domain.Services`; `ITokenService` stays in `TrainingProject.Api.Services` (JWT infrastructure, not domain logic)
+- **Services**: `ITrainingService`, `IAdminTrainingService` in `TrainingProject.Domain.Services`; `ITokenService` stays in `TrainingProject.Api.Services` (JWT infrastructure, not domain logic)
 - **Contracts**: all shared DTOs/ViewModels live in `TrainingProject.Contracts` (flat namespace, no sub-namespaces)
 - **Web has no DB access**: all data flows through `IPublicApiClient` / `IAdminApiClient` (HttpClient wrappers) → API
 - **Shared web infra**: `TrainingProject.Web.Common` holds `ApiClientBase`, `AccountControllerBase`, `ITokenStorageService`, `WebCommonServiceExtensions` — consumed by both Web projects
