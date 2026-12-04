@@ -39,7 +39,13 @@ public class AdminQuizServiceTests : DomainTestBase
     [Fact]
     public async Task CreateQuizAsync_PersistsWithCorrectMetadata()
     {
-        var request = new CreateQuizRequest { Title = "New Quiz", Description = "Desc" };
+        var request = new CreateQuizRequest
+        {
+            Title = "New Quiz",
+            Description = "Desc",
+            Mode = QuizMode.Training,
+            PassingScorePercent = 70
+        };
 
         var result = await _svc.CreateQuizAsync(request, "user-1", "creator@test.local");
 

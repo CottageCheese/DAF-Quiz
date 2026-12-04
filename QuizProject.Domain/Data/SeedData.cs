@@ -130,6 +130,8 @@ public static class SeedData
                 CreatedByUserId = adminId,
                 CreatedByEmail = adminEmail,
                 PublishedAt = DateTime.UtcNow,
+                Mode = Contracts.QuizMode.Training,
+                PassingScorePercent = 70,
                 Questions = new List<Question>
                 {
                     MakeQuestion("What is the capital city of France?", "Paris", "London", "Berlin", "Madrid", 1),
@@ -149,6 +151,8 @@ public static class SeedData
                 CreatedByUserId = adminId,
                 CreatedByEmail = adminEmail,
                 PublishedAt = DateTime.UtcNow,
+                Mode = Contracts.QuizMode.Training,
+                PassingScorePercent = 70,
                 Questions = new List<Question>
                 {
                     MakeQuestion("What is the chemical symbol for water?", "H₂O", "CO₂", "O₂", "H₂SO₄", 1),

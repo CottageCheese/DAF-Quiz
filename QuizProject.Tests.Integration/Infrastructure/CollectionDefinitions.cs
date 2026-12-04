@@ -14,8 +14,3 @@ public class QuizTestsCollection : ICollectionFixture<CustomWebApplicationFactor
 public class AdminTestsCollection : ICollectionFixture<CustomWebApplicationFactory>
 {
 }
-
-[CollectionDefinition("LeaderboardTests")]
-public class LeaderboardTestsCollection : ICollectionFixture<CustomWebApplicationFactory>
-{
-}

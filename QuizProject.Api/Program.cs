@@ -89,7 +89,6 @@ builder.Services.AddCors(options =>
 // Application services
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IQuizService, QuizService>();
-builder.Services.AddScoped<ILeaderboardService, LeaderboardService>();
 builder.Services.AddScoped<IAdminQuizService, AdminQuizService>();
 
 // Caching
@@ -120,8 +119,7 @@ if (!string.IsNullOrWhiteSpace(serviceBusConnection))
 {
     builder.Services.AddSingleton(new ServiceBusClient(serviceBusConnection));
     builder.Services.AddSingleton<IQuizEventPublisher, ServiceBusQuizEventPublisher>();
-    builder.Services.AddHostedService<LeaderboardInvalidationConsumer>();
-    builder.Services.AddHostedService<QuizResultNotificationConsumer>();
+    builder.Services.AddHostedService<TrainingCompletionConsumer>();
 }
 else
 {

@@ -15,7 +15,7 @@ public class EditQuizFormModel
 
     [Display(Name = "Publish Date (UTC)")] public DateTime? PublishedAt { get; set; }
 
-    [Display(Name = "Quiz mode")] public QuizMode Mode { get; set; } = QuizMode.Competitive;
+    [Display(Name = "Quiz mode")] public QuizMode Mode { get; set; } = QuizMode.Training;
 
     [Display(Name = "Passing score (%)")]
     [Range(1, 100, ErrorMessage = "Passing score must be between 1 and 100.")]

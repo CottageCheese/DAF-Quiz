@@ -10,4 +10,5 @@ public class UserAttemptHistoryViewModel
     public string Grade => ScoreHelper.Grade(Percentage);
 
     public DateTime CompletedAt { get; set; }
+    public QuizMode Mode { get; set; }
 }

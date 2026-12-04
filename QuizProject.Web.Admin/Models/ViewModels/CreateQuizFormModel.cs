@@ -11,7 +11,7 @@ public class CreateQuizFormModel
 
     [MaxLength(1000)] public string? Description { get; set; }
 
-    [Display(Name = "Quiz mode")] public QuizMode Mode { get; set; } = QuizMode.Competitive;
+    [Display(Name = "Quiz mode")] public QuizMode Mode { get; set; } = QuizMode.Training;
 
     [Display(Name = "Passing score (%)")]
     [Range(1, 100, ErrorMessage = "Passing score must be between 1 and 100.")]

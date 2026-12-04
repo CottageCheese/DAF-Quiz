@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using QuizProject.Contracts;
 using QuizProject.Web.Models.ViewModels;
 using QuizProject.Web.Services;
 
@@ -11,29 +12,29 @@ public class DashboardController(IPublicApiClient apiClient) : Controller
     [HttpGet]
     public async Task<IActionResult> Index()
     {
+        var quizzesTask = apiClient.GetQuizzesAsync();
         var historyTask = apiClient.GetMyHistoryAsync();
-        var leaderboardTask = apiClient.GetLeaderboardAsync();
-        await Task.WhenAll(historyTask, leaderboardTask);
+        await Task.WhenAll(quizzesTask, historyTask);
 
+        var quizzes = quizzesTask.Result;
         var history = historyTask.Result;
-        var leaderboard = leaderboardTask.Result;
 
-        var passed = history.Count(a => a.Percentage >= 50);
-        var best = history.OrderByDescending(a => a.Percentage).FirstOrDefault();
-
-        var model = new DashboardViewModel
+        var model = new DashboardPageViewModel
         {
-            UserName = User.Identity?.Name ?? string.Empty,
-            TotalAttempts = history.Count,
-            PassedCount = passed,
-            PassRate = history.Count > 0 ? Math.Round((double)passed / history.Count * 100, 0) : 0,
-            BestPercent = best?.Percentage ?? 0,
-            BestQuizTitle = best?.QuizTitle,
-            RecentAttempts = history
-                .OrderByDescending(a => a.CompletedAt)
-                .Take(5)
+            DisplayName = User.Identity?.Name ?? "there",
+            PendingQuizzes = quizzes
+                .Where(q => q.Mode == QuizMode.Competitive && !q.UserHasCompleted)
                 .ToList(),
-            TopScorers = leaderboard.TopUsers.Take(3).ToList()
+            OpenSurveys = quizzes
+                .Where(q => q.Mode == QuizMode.Survey && !q.UserHasCompleted)
+                .ToList(),
+            TrainingTodo = quizzes
+                .Where(q => q.Mode == QuizMode.Training && !q.UserHasPassed)
+                .ToList(),
+            RecentAttempts = history.Take(5).ToList(),
+            QuizzesTaken = history.Count(h => h.Mode == QuizMode.Competitive),
+            TrainingPassed = quizzes.Count(q => q.Mode == QuizMode.Training && q.UserHasPassed),
+            SurveysSubmitted = history.Count(h => h.Mode == QuizMode.Survey)
         };
 
         return View(model);

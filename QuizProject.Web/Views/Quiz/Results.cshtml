@@ -170,10 +170,6 @@
     }
 
     <div class="cta-row">
-        @if (Model.Mode == QuizMode.Competitive)
-        {
-            <a asp-controller="Home" asp-action="Index" class="btn-ghost">&larr; Leaderboard</a>
-        }
         <a asp-controller="Quiz" asp-action="Index" class="btn-cyan">All quizzes</a>
         @if (isTraining && !Model.Passed)
         {

@@ -1,15 +1,17 @@
 using Microsoft.AspNetCore.Mvc;
 using QuizProject.Web.Common.Models;
-using QuizProject.Web.Services;
 
 namespace QuizProject.Web.Controllers;
 
-public class HomeController(IPublicApiClient apiClient) : Controller
+public class HomeController : Controller
 {
-    public async Task<IActionResult> Index()
+    public IActionResult Index()
     {
-        var model = await apiClient.GetLeaderboardAsync();
-        return View(model);
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToAction("Index", "Dashboard");
+        }
+        return View();
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

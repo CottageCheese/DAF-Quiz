@@ -63,7 +63,9 @@ public class AdminQuizService(ApplicationDbContext db, IDistributedCache cache, 
     public async Task<AdminQuizDetailViewModel> CreateQuizAsync(
         CreateQuizRequest request, string userId, string userEmail, CancellationToken ct = default)
     {
-        ValidateModeConfig(request.Mode, request.PassingScorePercent);
+        // Training-only deployment: force Training mode on create regardless of request.
+        var mode = QuizMode.Training;
+        ValidateModeConfig(mode, request.PassingScorePercent);
 
         var quiz = new Quiz
         {
@@ -72,9 +74,9 @@ public class AdminQuizService(ApplicationDbContext db, IDistributedCache cache, 
             CreatedAt = DateTime.UtcNow,
             CreatedByUserId = userId,
             CreatedByEmail = userEmail,
-            Mode = request.Mode,
-            PassingScorePercent = request.Mode == QuizMode.Training ? request.PassingScorePercent : null,
-            AnonymousResults = request.Mode == QuizMode.Survey && request.AnonymousResults
+            Mode = mode,
+            PassingScorePercent = request.PassingScorePercent,
+            AnonymousResults = false
         };
 
         db.Add(quiz);

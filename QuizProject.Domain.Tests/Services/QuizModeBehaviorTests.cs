@@ -10,12 +10,10 @@ namespace QuizProject.Domain.Tests.Services;
 public class QuizModeBehaviorTests : DomainTestBase
 {
     private readonly AdminQuizService _admin;
-    private readonly LeaderboardService _leaderboard;
 
     public QuizModeBehaviorTests()
     {
         _admin = new AdminQuizService(Db, Cache, NullLogger<AdminQuizService>.Instance);
-        _leaderboard = new LeaderboardService(Db, Cache, NullLogger<LeaderboardService>.Instance);
     }
 
     // --- ValidateModeConfig ---
@@ -36,8 +34,9 @@ public class QuizModeBehaviorTests : DomainTestBase
     }
 
     [Fact]
-    public async Task CreateQuizAsync_SurveyIgnoresPassingScore()
+    public async Task CreateQuizAsync_ForcesTrainingModeRegardlessOfRequest_Survey()
     {
+        // Training-only deployment: Mode is forced to Training on create.
         var request = new CreateQuizRequest
         {
             Title = "S",
@@ -48,23 +47,26 @@ public class QuizModeBehaviorTests : DomainTestBase
 
         var result = await _admin.CreateQuizAsync(request, "u", "e@t.local");
 
-        result.Mode.Should().Be(QuizMode.Survey);
-        result.PassingScorePercent.Should().BeNull();
-        result.AnonymousResults.Should().BeTrue();
+        result.Mode.Should().Be(QuizMode.Training);
+        result.PassingScorePercent.Should().Be(80);
+        result.AnonymousResults.Should().BeFalse();
     }
 
     [Fact]
-    public async Task CreateQuizAsync_CompetitiveIgnoresAnonymousResults()
+    public async Task CreateQuizAsync_ForcesTrainingModeRegardlessOfRequest_Competitive()
     {
+        // Training-only deployment: Mode is forced to Training on create.
         var request = new CreateQuizRequest
         {
             Title = "C",
             Mode = QuizMode.Competitive,
+            PassingScorePercent = 60,
             AnonymousResults = true
         };
 
         var result = await _admin.CreateQuizAsync(request, "u", "e@t.local");
 
+        result.Mode.Should().Be(QuizMode.Training);
         result.AnonymousResults.Should().BeFalse();
     }
 
@@ -112,7 +114,8 @@ public class QuizModeBehaviorTests : DomainTestBase
         var result = await _admin.UpdateQuizAsync(seed.PublishedQuiz.Id, new UpdateQuizRequest
         {
             Title = "Renamed",
-            Mode = QuizMode.Competitive
+            Mode = seed.PublishedQuiz.Mode,
+            PassingScorePercent = 70
         });
 
         result.Should().NotBeNull();
@@ -224,6 +227,8 @@ public class QuizModeBehaviorTests : DomainTestBase
     public async Task GetTrainingResultsAsync_NonTrainingMode_ReturnsNull()
     {
         var seed = await DomainTestSeeder.SeedAsync(Db);
+        seed.PublishedQuiz.Mode = QuizMode.Survey;
+        await Db.SaveChangesAsync();
 
         var result = await _admin.GetTrainingResultsAsync(seed.PublishedQuiz.Id);
 
@@ -386,6 +391,7 @@ public class QuizModeBehaviorTests : DomainTestBase
     public async Task StartAttemptAsync_Competitive_SecondAttempt_Throws()
     {
         var seed = await DomainTestSeeder.SeedAsync(Db);
+        seed.PublishedQuiz.Mode = QuizMode.Competitive;
         Db.QuizAttempts.Add(CompletedAttempt(seed.User.Id, seed.PublishedQuiz.Id, 1, 2));
         await Db.SaveChangesAsync();
 
@@ -442,55 +448,6 @@ public class QuizModeBehaviorTests : DomainTestBase
 
         await act.Should().ThrowAsync<DomainValidationException>()
             .WithMessage("*already passed*");
-    }
-
-    // --- Leaderboard filters to Competitive only ---
-
-    [Fact]
-    public async Task GetTopQuizzesAsync_ExcludesNonCompetitiveModes()
-    {
-        var seed = await DomainTestSeeder.SeedAsync(Db);
-        seed.PublishedQuiz.Mode = QuizMode.Training;
-        seed.PublishedQuiz.PassingScorePercent = 70;
-        await Db.SaveChangesAsync();
-
-        Db.QuizAttempts.Add(new QuizAttempt
-        {
-            UserId = seed.User.Id,
-            QuizId = seed.PublishedQuiz.Id,
-            StartedAt = DateTime.UtcNow.AddMinutes(-1),
-            CompletedAt = DateTime.UtcNow,
-            Score = 2,
-            TotalQuestions = 2
-        });
-        await Db.SaveChangesAsync();
-
-        var result = await _leaderboard.GetTopQuizzesAsync();
-
-        result.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task GetTopUsersAsync_ExcludesSurveyAttempts()
-    {
-        var seed = await DomainTestSeeder.SeedAsync(Db);
-        seed.PublishedQuiz.Mode = QuizMode.Survey;
-        await Db.SaveChangesAsync();
-
-        Db.QuizAttempts.Add(new QuizAttempt
-        {
-            UserId = seed.User.Id,
-            QuizId = seed.PublishedQuiz.Id,
-            StartedAt = DateTime.UtcNow.AddMinutes(-1),
-            CompletedAt = DateTime.UtcNow,
-            Score = 2,
-            TotalQuestions = 2
-        });
-        await Db.SaveChangesAsync();
-
-        var result = await _leaderboard.GetTopUsersAsync();
-
-        result.Should().BeEmpty();
     }
 
     private QuizService NewQuizService() =>

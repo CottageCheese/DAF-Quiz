@@ -49,21 +49,4 @@ public class PublicApiClient(
         return await response.Content.ReadFromJsonAsync<List<UserAttemptHistoryViewModel>>(JsonOpts) ?? [];
     }
 
-    // Leaderboard (public — no auth needed)
-
-    public async Task<LeaderboardViewModel> GetLeaderboardAsync()
-    {
-        var quizzesTask = Http.GetFromJsonAsync<List<TopQuizViewModel>>(
-            "api/leaderboard/top-quizzes", JsonOpts);
-        var usersTask = Http.GetFromJsonAsync<List<TopUserViewModel>>(
-            "api/leaderboard/top-users", JsonOpts);
-
-        await Task.WhenAll(quizzesTask, usersTask);
-
-        return new LeaderboardViewModel
-        {
-            TopQuizzes = quizzesTask.Result ?? [],
-            TopUsers = usersTask.Result ?? []
-        };
-    }
 }

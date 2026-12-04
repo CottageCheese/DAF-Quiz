@@ -32,7 +32,10 @@ public class AdminController(IAdminApiClient apiClient) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CreateQuizFormModel model)
     {
-        if (model.Mode == QuizMode.Training && model.PassingScorePercent is null)
+        // Training-only deployment: force Training mode regardless of posted value.
+        model.Mode = QuizMode.Training;
+
+        if (model.PassingScorePercent is null)
             ModelState.AddModelError(nameof(model.PassingScorePercent), "Passing score is required for Training mode.");
 
         if (!ModelState.IsValid) return View(model);
@@ -41,9 +44,9 @@ public class AdminController(IAdminApiClient apiClient) : Controller
         {
             Title = model.Title,
             Description = model.Description,
-            Mode = model.Mode,
-            PassingScorePercent = model.Mode == QuizMode.Training ? model.PassingScorePercent : null,
-            AnonymousResults = model.Mode == QuizMode.Survey && model.AnonymousResults
+            Mode = QuizMode.Training,
+            PassingScorePercent = model.PassingScorePercent,
+            AnonymousResults = false
         });
         if (quiz is null)
         {
@@ -80,7 +83,10 @@ public class AdminController(IAdminApiClient apiClient) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(EditQuizFormModel model)
     {
-        if (model.Mode == QuizMode.Training && model.PassingScorePercent is null)
+        // Training-only deployment: force Training mode regardless of posted value.
+        model.Mode = QuizMode.Training;
+
+        if (model.PassingScorePercent is null)
             ModelState.AddModelError(nameof(model.PassingScorePercent), "Passing score is required for Training mode.");
 
         if (!ModelState.IsValid) return View(model);
@@ -90,9 +96,9 @@ public class AdminController(IAdminApiClient apiClient) : Controller
             Title = model.Title,
             Description = model.Description,
             PublishedAt = model.PublishedAt,
-            Mode = model.Mode,
-            PassingScorePercent = model.Mode == QuizMode.Training ? model.PassingScorePercent : null,
-            AnonymousResults = model.Mode == QuizMode.Survey && model.AnonymousResults
+            Mode = QuizMode.Training,
+            PassingScorePercent = model.PassingScorePercent,
+            AnonymousResults = false
         });
         if (quiz is null)
         {

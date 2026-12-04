@@ -281,7 +281,8 @@ public class QuizService(
                 QuizTitle = a.Quiz.Title,
                 Score = a.Score,
                 TotalQuestions = a.TotalQuestions,
-                CompletedAt = a.CompletedAt!.Value
+                CompletedAt = a.CompletedAt!.Value,
+                Mode = a.Quiz.Mode
             })
             .ToListAsync(ct);
     }

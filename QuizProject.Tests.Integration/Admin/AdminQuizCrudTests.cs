@@ -77,7 +77,9 @@ public class AdminQuizCrudTests(CustomWebApplicationFactory factory) : Integrati
         var response = await client.PostAsJsonAsync("/api/admin/quizzes", new
         {
             title = "New Admin Quiz",
-            description = "Created in test"
+            description = "Created in test",
+            mode = QuizMode.Training,
+            passingScorePercent = 70
         });
 
         response.StatusCode.Should().Be(HttpStatusCode.Created);
@@ -120,7 +122,9 @@ public class AdminQuizCrudTests(CustomWebApplicationFactory factory) : Integrati
         var createResponse = await client.PostAsJsonAsync("/api/admin/quizzes", new
         {
             title = "To Publish",
-            description = "Will be published"
+            description = "Will be published",
+            mode = QuizMode.Training,
+            passingScorePercent = 70
         });
         var created = await createResponse.Content.ReadFromJsonAsync<AdminQuizDetailViewModel>();
 
@@ -129,6 +133,8 @@ public class AdminQuizCrudTests(CustomWebApplicationFactory factory) : Integrati
         var updateResponse = await client.PutAsJsonAsync($"/api/admin/quizzes/{created!.Id}", new
         {
             title = "To Publish",
+            mode = QuizMode.Training,
+            passingScorePercent = 70,
             publishedAt = DateTime.UtcNow.AddHours(-1).ToString("o")
         });
 
@@ -145,6 +151,8 @@ public class AdminQuizCrudTests(CustomWebApplicationFactory factory) : Integrati
         var updateResponse = await client.PutAsJsonAsync($"/api/admin/quizzes/{Seed.PublishedQuizId}", new
         {
             title = Seed.PublishedQuizTitle,
+            mode = QuizMode.Training,
+            passingScorePercent = 70,
             publishedAt = (string?)null
         });
 
@@ -158,6 +166,8 @@ public class AdminQuizCrudTests(CustomWebApplicationFactory factory) : Integrati
         await client.PutAsJsonAsync($"/api/admin/quizzes/{Seed.PublishedQuizId}", new
         {
             title = Seed.PublishedQuizTitle,
+            mode = QuizMode.Training,
+            passingScorePercent = 70,
             publishedAt = DateTime.UtcNow.AddHours(-1).ToString("o")
         });
         await EvictQuizCacheAsync();
@@ -184,7 +194,9 @@ public class AdminQuizCrudTests(CustomWebApplicationFactory factory) : Integrati
         var createResponse = await client.PostAsJsonAsync("/api/admin/quizzes", new
         {
             title = "To Delete",
-            description = "Will be deleted"
+            description = "Will be deleted",
+            mode = QuizMode.Training,
+            passingScorePercent = 70
         });
         var created = await createResponse.Content.ReadFromJsonAsync<AdminQuizDetailViewModel>();
 

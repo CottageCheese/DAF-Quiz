@@ -15,7 +15,4 @@ public interface IPublicApiClient : IAuthApiClient
 
     // History
     Task<List<UserAttemptHistoryViewModel>> GetMyHistoryAsync();
-
-    // Leaderboard
-    Task<LeaderboardViewModel> GetLeaderboardAsync();
 }

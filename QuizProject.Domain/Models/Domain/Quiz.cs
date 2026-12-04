@@ -26,7 +26,7 @@ public class Quiz
     /// <summary>In-memory only — do not use in EF LINQ queries.</summary>
     public bool IsPublished => PublishedAt != null && PublishedAt <= DateTime.UtcNow;
 
-    public QuizMode Mode { get; set; } = QuizMode.Competitive;
+    public QuizMode Mode { get; set; } = QuizMode.Training;
 
     [Range(1, 100)] public int? PassingScorePercent { get; set; }
 
